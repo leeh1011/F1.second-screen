@@ -28,6 +28,8 @@ function LiveBar({ meta, lastUpdate, error, onRestart }: LiveBarProps) {
   }, []);
 
   const elapsed = meta ? (Date.parse(meta.sim_time) - Date.parse(meta.race_start)) / 1000 : 0;
+  const simulated = !meta || meta.mode === "simulated";
+  const label = meta?.mode === "openf1" ? "OpenF1 실시간" : meta?.mode === "file" ? "파이프라인 테스트" : "시뮬레이션";
   const ago = lastUpdate && now ? Math.max(0, Math.round((now - lastUpdate) / 1000)) : null;
 
   return (
@@ -37,13 +39,14 @@ function LiveBar({ meta, lastUpdate, error, onRestart }: LiveBarProps) {
           {meta?.finished ? "중계 종료" : "LIVE"}
         </span>
         <span className="live-info">
-          시뮬레이션 · {meta ? `${meta.from_lap}랩부터 ${fmt(elapsed)} 진행` : "연결 중"}
+          {label} · {meta ? (simulated ? `${meta.from_lap}랩부터 ${fmt(elapsed)} 진행` : `경기 ${fmt(elapsed)} 진행`) : "연결 중"}
           {meta && meta.speed !== 1 && ` · ${meta.speed}배속`}
         </span>
         <span className="live-info live-ago" role="status">
           {error ? `연결 끊김 · 다시 시도 중 (${error})` : ago === null ? "" : `${ago}초 전 갱신`}
         </span>
       </div>
+      {simulated && (
       <div className="replay-row replay-sub">
         <div className="replay-speed">
           <button className="replay-speed-btn" onClick={() => onRestart(1, 1)}>
@@ -55,6 +58,7 @@ function LiveBar({ meta, lastUpdate, error, onRestart }: LiveBarProps) {
         </div>
         <span className="replay-next">다시 시작하면 지금 보고 있는 모든 사람의 화면이 함께 바뀌어요</span>
       </div>
+      )}
     </div>
   );
 }

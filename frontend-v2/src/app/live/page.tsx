@@ -85,21 +85,30 @@ export default function LivePage({
     let since: string | null = null;
     let startedAt: string | null = null;
     let rows: ApiObservation[] = [];
+    const seen = new Set<string>(); // 겹쳐 받은 관측 중복 제거
     let raceName = "";
 
     async function tick() {
       try {
-        let res = await getLiveObservations(since);
+        // 실제 라이브는 관측이 조금 늦게 도착할 수 있어 1분을 겹쳐서 받고 중복을 지운다
+        const overlap = since ? new Date(Date.parse(since) - 60_000).toISOString() : null;
+        let res = await getLiveObservations(overlap);
         // 누군가 시뮬레이션을 다시 시작했으면 처음부터 다시 받는다
         if (startedAt !== null && res.started_at !== startedAt) {
           rows = [];
+          seen.clear();
           res = await getLiveObservations(null);
         }
         if (cancelled) return;
         startedAt = res.started_at;
         since = res.sim_time;
-        rows = rows.concat(res.items);
-        if (!raceName) raceName = await raceNameOf(res.race_id);
+        for (const r of res.items) {
+          const k = `${r.attacker_number}|${r.prediction_time}`;
+          if (seen.has(k)) continue;
+          seen.add(k);
+          rows.push(r);
+        }
+        if (!raceName) raceName = res.race_name || (await raceNameOf(res.race_id));
         const season = Number(raceName.slice(0, 4)) || new Date(res.sim_time).getUTCFullYear();
         const data = buildRealReplay(raceName, season, rows);
         setLiveMeta(res);
@@ -347,7 +356,11 @@ export default function LivePage({
       <p className="mode-tag">
         <span className="mode-dot" aria-hidden="true" />
         {isLive
-          ? "실시간 중계 (시뮬레이션) · 저장된 실제 경기를 서버 시계에 맞춰 흘려보내요. 데이터 소스만 바꾸면 실제 라이브가 돼요"
+          ? liveMeta?.mode === "openf1"
+            ? "실시간 중계 · OpenF1 실시간 데이터를 학습 때와 같은 방식으로 계산해 추월 확률을 보여 줘요"
+            : liveMeta?.mode === "file"
+              ? "실시간 파이프라인 테스트 · 지난 경기 원본을 실시간처럼 흘려 실제 라이브와 같은 경로로 계산해요"
+              : "실시간 중계 (시뮬레이션) · 저장된 실제 경기를 서버 시계에 맞춰 흘려보내요. 데이터 소스만 바꾸면 실제 라이브가 돼요"
           : isReal
           ? "실제 경기 데이터 · 저장된 관측을 랩마다 재생하고, 추월 확률은 백엔드 모델에서 받아 와요"
           : "예시 리플레이 · 저장된 경기 기록을 실시간처럼 재생해요"}

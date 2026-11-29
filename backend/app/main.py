@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.api.replay import PredictionRequest, PredictionResponse, predict_observation, router
 from app.core.config import settings
 from app.live.live import router as live_router
+from app.live.openf1_live import start_store
 from app.ml.serving import load_model, predict_probability
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -74,6 +75,8 @@ async def lifespan(app: FastAPI):
             logger.exception("Failed to load OVERTAKE_MODEL_PATH; prediction will return 503")
     else:
         logger.warning("OVERTAKE_MODEL_PATH is not set; prediction will return 503")
+    # 실제 라이브(OpenF1) 또는 원본 파일 테스트일 때 수집 스레드 시작
+    start_store(settings)
     yield
     app.state.overtake_predictor = None
 

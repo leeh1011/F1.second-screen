@@ -37,6 +37,11 @@ def read_candidates(path, modified, size):
 
 
 def candidates(session_key):
+    # 실시간 경기면 지금까지 계산된 후보를 쓴다 (예측 API 가 그대로 동작하도록)
+    from app.live.openf1_live import live_candidates
+    live = live_candidates(int(session_key))
+    if live is not None:
+        return live
     root = settings.REPLAY_DATA_DIR
     if not root.is_absolute():
         root = Path(__file__).resolve().parents[2] / root
