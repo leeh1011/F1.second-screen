@@ -3,6 +3,7 @@ import {
   ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid,
 } from "recharts";
 import type { Battle, LiveEvent } from "@/types";
+import AiComment from "./AiComment";
 import TyreMark from "./TyreMark";
 import { teamOfDriver, themeFor } from "@/lib/teams";
 
@@ -156,6 +157,10 @@ function BattleDetail({
               <dd>{battle.attacker_tyre.age - battle.defender_tyre.age}랩</dd>
             </dl>
           </>
+        )}
+
+        {battle && battle.probability !== null && !battle.pending && (
+          <AiComment key={`${battle.battle_id}-${battle.lap}`} battle={battle} showFacts />
         )}
 
         <p className="detail-note">

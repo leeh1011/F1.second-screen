@@ -121,3 +121,29 @@ export async function raceNameOf(raceId: number | string): Promise<string> {
   const r = (mockReplayList as ReplaySummary[]).find((x) => x.id === String(raceId));
   return r?.race_name ?? `경기 ${raceId}`;
 }
+
+// ---------- AI 해설 ----------
+export type Commentary = {
+  battle_id: string;
+  lap: number;
+  text: string;
+  source: "gemini" | "rules"; // gemini: 생성형 AI, rules: 같은 근거로 만든 규칙 기반 문장
+  facts: string[];            // 해설 근거 (모델 입력값에서 나온 사실)
+  probability: number;
+};
+
+// POST /api/commentary
+export async function getCommentary(
+  battle: Pick<Battle, "battle_id" | "prediction_time" | "attacker_code" | "defender_code">,
+): Promise<Commentary> {
+  return fetchJson("/api/commentary", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      battle_id: battle.battle_id,
+      prediction_time: battle.prediction_time,
+      attacker_code: battle.attacker_code.slice(0, 8),
+      defender_code: battle.defender_code.slice(0, 8),
+    }),
+  });
+}

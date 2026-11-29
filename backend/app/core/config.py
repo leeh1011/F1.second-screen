@@ -34,6 +34,8 @@ class Settings(BaseSettings):
 
     OPENF1_BASE_URL: str = "https://api.openf1.org/v1"
     GEMINI_API_KEY: str = ""
+    GEMINI_MODEL: str = "gemini-2.5-flash"
+    COMMENTARY_MIN_INTERVAL: float = 4.0  # Gemini 호출 사이 최소 간격(초), 무료 사용량 보호
 
     CORS_ORIGINS: list[str] = [
         "http://localhost:3000",
