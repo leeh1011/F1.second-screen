@@ -4,6 +4,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.api.replay import PredictionRequest, PredictionResponse, predict_observation, router
@@ -85,6 +86,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# 배틀 목록 응답이 커서(경기당 수 MB) 압축해서 보낸다
+app.add_middleware(GZipMiddleware, minimum_size=1000)
 
 app.include_router(router)
 

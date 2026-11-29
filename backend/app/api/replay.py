@@ -36,7 +36,10 @@ def list_battles(race_id: int, offset: int = Query(0, ge=0), limit: int = Query(
         data = data.loc[data.battle_ready.eq(True)]
     columns = ['battle_id', 'prediction_time', 'attacker_number', 'defender_number',
                'attacker_lap', 'defender_lap', 'gap', 'attacker_compound',
-               'defender_compound', 'attacker_tyre_age', 'defender_tyre_age', 'battle_ready']
+               'defender_compound', 'attacker_tyre_age', 'defender_tyre_age', 'battle_ready',
+               # 프론트 화면용: 순위표, 세이프티카/옐로 표시, 피트로 인한 순위 변동 구분
+               'attacker_position', 'defender_position', 'neutralized', 'yellow_active',
+               'pit_related_lap']
     items = []
     for row in data.iloc[offset:offset + limit][columns].to_dict('records'):
         row = {key: None if pd.isna(value) else value for key, value in row.items()}
