@@ -534,7 +534,7 @@ export default function LivePage({
             <p className="pause-banner" role="alert">{predictError}</p>
           )}
           <p className="section-note">
-            채워진 점이 추격차, 빈 점이 앞차예요. 색은 각 드라이버의 팀 색입니다.
+            간격 게이지는 표시가 왼쪽(공격·DRS 범위)으로 갈수록 앞차에 바짝 붙었다는 뜻이에요. 색은 추격차의 팀 색이에요.
           </p>
           {pauseReason ? (
             <>
@@ -574,6 +574,7 @@ export default function LivePage({
                   key={b.battle_id}
                   battle={b}
                   prevProbability={prevProbability(b.battle_id)}
+                  prevGap={prevState?.battles.find((x) => x.battle_id === b.battle_id)?.gap ?? null}
                   featured={i === 0}
                   season={season}
                   onSelect={() => setSelectedId(b.battle_id)}
