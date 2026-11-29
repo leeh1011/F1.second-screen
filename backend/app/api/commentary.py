@@ -101,13 +101,14 @@ def gemini_text(facts: list[str]) -> str | None:
         '사실:\n- ' + '\n- '.join(facts)
     )
     body = json.dumps({'contents': [{'parts': [{'text': prompt}]}],
-                       'generationConfig': {'temperature': 0.6, 'maxOutputTokens': 200}}).encode()
+                       'generationConfig': {'temperature': 0.6, 'maxOutputTokens': 600}}).encode()
     req = Request(GEMINI_URL.format(model=settings.GEMINI_MODEL, key=key), data=body,
                   headers={'Content-Type': 'application/json'})
     try:
         with urlopen(req, timeout=12) as r:
             data = json.loads(r.read().decode())
-        text = data['candidates'][0]['content']['parts'][0]['text'].strip()
+        parts = data.get('candidates', [{}])[0].get('content', {}).get('parts', [])
+        text = ''.join(p.get('text', '') for p in parts if not p.get('thought')).strip()
         return text or None
     except Exception as exc:  # 제한·네트워크 오류면 규칙 기반으로
         logger.warning('Gemini 해설 실패: %s', str(exc)[:200])
