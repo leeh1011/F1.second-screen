@@ -19,6 +19,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import quote, urlencode
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 import pandas as pd
@@ -43,6 +44,7 @@ logger = logging.getLogger(__name__)
 
 BASE_URL = "https://api.openf1.org/v1"
 ENDPOINTS = ("drivers", "intervals", "position", "laps", "stints", "pit", "race_control", "overtakes")
+# 요청 수: 5초마다 2개(분당 24) + 30초마다 6개(분당 12) = 분당 약 36회 < 제한 60회
 FAST = ("intervals", "position")              # 자주, 새로 들어온 것만
 SLOW = ("drivers", "laps", "stints", "pit", "race_control", "overtakes")  # 가끔, 전체
 
@@ -78,8 +80,13 @@ class OpenF1Source:
 
     def _get(self, endpoint: str, query: str) -> list:
         req = Request(f"{BASE_URL}/{endpoint}?{query}", headers=self._auth())
-        with urlopen(req, timeout=30) as r:
-            data = json.loads(r.read().decode())
+        try:
+            with urlopen(req, timeout=30) as r:
+                data = json.loads(r.read().decode())
+        except HTTPError as exc:
+            if exc.code == 404:
+                return []  # OpenF1 은 결과가 없으면 404 를 준다 (경기 시작 전, 새 데이터 없음)
+            raise
         if not isinstance(data, list):
             raise ValueError(f"{endpoint}: 예상과 다른 응답 {str(data)[:200]}")
         return data
@@ -201,6 +208,16 @@ class LiveStore:
                     self._compute()
                     next_compute = now + self.compute_seconds
                 self.error = None
+            except HTTPError as exc:
+                logger.warning("OpenF1 HTTP %s", exc.code)
+                self.error = f"OpenF1 HTTP {exc.code}"
+                if exc.code == 401:
+                    if hasattr(self.source, "token"):
+                        self.source.token = None  # 토큰 만료 → 다음 주기에 새로 받기
+                if exc.code == 429:
+                    # 요청 제한 (초당 6회, 분당 60회) 초과 → 1분 쉬었다가 다시
+                    self.stop.wait(60)
+                    continue
             except Exception as exc:  # 네트워크·데이터 오류가 나도 다음 주기에 다시 시도
                 logger.exception("live loop error")
                 self.error = str(exc)[:300]
