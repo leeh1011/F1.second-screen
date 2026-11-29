@@ -1,6 +1,8 @@
 "use client";
 
 import { use, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import MiniView from "@/components/MiniView";
 import Link from "next/link";
 import LiveHeader from "@/components/LiveHeader";
 import BattleCard from "@/components/BattleCard";
@@ -28,11 +30,62 @@ import type { ReplayData } from "@/types";
 export default function LivePage({
   searchParams,
 }: {
-  searchParams: Promise<{ race?: string; mode?: string }>;
+  searchParams: Promise<{ race?: string; mode?: string; view?: string }>;
 }) {
   // 주소의 ?race=... 값 (없으면 기본 경기), ?mode=live 면 실시간 중계(시뮬레이션)
-  const { race = DEFAULT_RACE, mode } = use(searchParams);
+  const { race = DEFAULT_RACE, mode, view: viewMode } = use(searchParams);
   const isLive = mode === "live";
+  const isMiniPage = viewMode === "mini"; // 작은 창 전용 주소 (작은 창 기능이 없는 브라우저용)
+
+  // 작은 창 (항상 위에 뜨는 Picture-in-Picture 창, 크롬·엣지)
+  const [pipWin, setPipWin] = useState<Window | null>(null);
+  async function openMini() {
+    type DocPip = { requestWindow(o: { width: number; height: number }): Promise<Window> };
+    const dpip = (window as unknown as { documentPictureInPicture?: DocPip }).documentPictureInPicture;
+    if (!dpip) {
+      // 지원하지 않는 브라우저: 작은 팝업 창으로 연다 (직접 모서리로 옮겨 두기)
+      if (!isLive) {
+        alert("작은 창은 크롬·엣지에서 지원돼요. 실시간 중계 화면에서는 다른 브라우저도 작은 팝업 창으로 열 수 있어요.");
+        return;
+      }
+      window.open(`/live?mode=live&view=mini`, "raceiq-mini", "width=360,height=330");
+      return;
+    }
+    const w = await dpip.requestWindow({ width: 360, height: 330 });
+    // 지금 페이지의 스타일·글꼴·팀 색을 작은 창에도 그대로 복사
+    document.querySelectorAll("link[rel=stylesheet], style").forEach((node) => {
+      if (node instanceof HTMLLinkElement) {
+        const link = w.document.createElement("link");
+        link.rel = "stylesheet";
+        link.href = node.href; // 절대 주소
+        w.document.head.appendChild(link);
+      } else {
+        w.document.head.appendChild(node.cloneNode(true));
+      }
+    });
+    w.document.documentElement.className = document.documentElement.className;
+    w.document.documentElement.style.cssText = document.documentElement.style.cssText;
+    w.document.body.className = "mini-body";
+    w.document.title = "RaceIQ";
+    w.addEventListener("pagehide", () => setPipWin(null));
+    setPipWin(w);
+  }
+  // 작은 창에서 "원래 화면" 또는 배틀을 누르면: 작은 창을 닫고 원래 화면으로 돌아와 상세를 연다
+  function backToFull(battleId?: string) {
+    if (isMiniPage) {
+      const url = `/live?mode=live`;
+      if (window.opener && !window.opener.closed) {
+        window.opener.focus();
+      } else {
+        window.open(url, "_blank");
+      }
+      return;
+    }
+    pipWin?.close();
+    setPipWin(null);
+    window.focus();
+    if (battleId) setSelectedId(battleId);
+  }
 
   const [replay, setReplay] = useState<ReplayData | null>(null);
   const [frameIndex, setFrameIndex] = useState(0);
@@ -77,16 +130,20 @@ export default function LivePage({
     load();
   }, [race, isLive]);
 
-  // 실시간 중계: 5초마다 새로 들어온 관측만 받아 쌓고, 랩별 장면을 다시 만든다
+  // 실시간 중계: 5초마다 새로 들어온 관측만 받아 쌓아 둔다 (화면 장면은 아래 싱크 효과에서 만든다)
+  const liveRows = useRef<ApiObservation[]>([]);
+  const liveName = useRef("");
+  const liveReceivedAt = useRef(0); // 마지막 응답을 받은 시각 (싱크 기준 시계용)
+  const [rowsVersion, setRowsVersion] = useState(0);
   useEffect(() => {
     if (!isLive) return;
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let since: string | null = null;
     let startedAt: string | null = null;
-    let rows: ApiObservation[] = [];
     const seen = new Set<string>(); // 겹쳐 받은 관측 중복 제거
-    let raceName = "";
+    liveRows.current = [];
+    liveName.current = "";
 
     async function tick() {
       try {
@@ -95,7 +152,7 @@ export default function LivePage({
         let res = await getLiveObservations(overlap);
         // 누군가 시뮬레이션을 다시 시작했으면 처음부터 다시 받는다
         if (startedAt !== null && res.started_at !== startedAt) {
-          rows = [];
+          liveRows.current = [];
           seen.clear();
           res = await getLiveObservations(null);
         }
@@ -106,14 +163,12 @@ export default function LivePage({
           const k = `${r.attacker_number}|${r.prediction_time}`;
           if (seen.has(k)) continue;
           seen.add(k);
-          rows.push(r);
+          liveRows.current.push(r);
         }
-        if (!raceName) raceName = res.race_name || (await raceNameOf(res.race_id));
-        const season = Number(raceName.slice(0, 4)) || new Date(res.sim_time).getUTCFullYear();
-        const data = buildRealReplay(raceName, season, rows);
+        if (!liveName.current) liveName.current = res.race_name || (await raceNameOf(res.race_id));
+        liveReceivedAt.current = Date.now();
         setLiveMeta(res);
-        setReplay(data);
-        setFrameIndex(Math.max(0, data.frames.length - 1)); // 실시간은 항상 마지막 장면
+        setRowsVersion((v) => v + 1);
         setLastUpdate(Date.now());
         setLiveError(null);
       } catch (err) {
@@ -127,6 +182,47 @@ export default function LivePage({
       clearTimeout(timer);
     };
   }, [isLive, liveRun]);
+
+  // 중계 싱크: TV 중계는 데이터보다 늦게 나온다. 지연(초)만큼 늦춘 시각까지의 관측으로 화면을 만든다.
+  // 1초마다 기준 시각을 옮기고, 보여 줄 관측 수가 바뀔 때만 장면을 다시 만든다.
+  const [delaySec, setDelaySec] = useState<number>(() => {
+    try {
+      return Number(window.localStorage.getItem("raceiq-delay")) || 0;
+    } catch {
+      return 0;
+    }
+  });
+  function changeDelay(next: number) {
+    const v = Math.max(0, Math.min(180, Math.round(next)));
+    setDelaySec(v);
+    try {
+      window.localStorage.setItem("raceiq-delay", String(v));
+    } catch {
+      /* 저장 못 해도 동작에는 문제없음 */
+    }
+  }
+  useEffect(() => {
+    if (!isLive || !liveMeta) return;
+    let shown = -1;
+    function rebuild() {
+      const rows = liveRows.current;
+      // 지금 데이터 기준 시각 = 마지막으로 받은 관측 시각 + 그 뒤로 흐른 시간
+      const now = Date.parse(liveMeta!.sim_time) + (Date.now() - liveReceivedAt.current) * liveMeta!.speed;
+      const cutoff = now - delaySec * 1000 * liveMeta!.speed;
+      const visible = delaySec > 0 ? rows.filter((r) => Date.parse(r.prediction_time) <= cutoff) : rows;
+      if (visible.length === shown) return;
+      shown = visible.length;
+      const name = liveName.current;
+      const season = Number(name.slice(0, 4)) || new Date(liveMeta!.sim_time).getUTCFullYear();
+      const data = buildRealReplay(name, season, visible);
+      setReplay(data);
+      setFrameIndex(Math.max(0, data.frames.length - 1)); // 실시간은 항상 마지막 장면
+    }
+    rebuild();
+    if (delaySec === 0) return;
+    const id = setInterval(rebuild, 1000);
+    return () => clearInterval(id);
+  }, [isLive, liveMeta, rowsVersion, delaySec]);
 
   // 실시간 시뮬레이션 다시 시작 (시연용)
   async function restartLive(fromLap: number, liveSpeed: number) {
@@ -350,6 +446,38 @@ export default function LivePage({
   const leaderCode = state.standings[0]?.position === 1 ? state.standings[0].code : "";
   const leaderTeam = teamOfDriver(leaderCode, season);
 
+  // 작은 창 내용 (작은 창 전용 주소와 Picture-in-Picture 창이 같이 쓴다)
+  const STATUS_TEXT: Record<string, string> = {
+    GREEN: "정상 주행", YELLOW: "옐로 플래그", SC: "세이프티카", VSC: "가상 세이프티카", NO_DATA: "관측 없음",
+  };
+  const mini = (
+    <MiniView
+      live={isLive}
+      raceName={state.race_name}
+      lap={state.lap}
+      totalLaps={headerState.total_laps}
+      statusLabel={STATUS_TEXT[headerState.track_status] ?? ""}
+      paused={pauseReason}
+      battles={top3}
+      prevProbability={prevProbability}
+      pendingCount={pendingCount}
+      lastEvent={state.events[0] ?? null}
+      delaySec={delaySec}
+      season={season}
+      onSelect={(id) => backToFull(id)}
+      onOpenFull={() => backToFull()}
+    />
+  );
+
+  if (isMiniPage) {
+    return (
+      <div className="mini-page">
+        <TeamTheme team={leaderTeam} />
+        {mini}
+      </div>
+    );
+  }
+
   return (
     <div className="live">
       <TeamTheme team={leaderTeam} />
@@ -456,7 +584,15 @@ export default function LivePage({
         </div>
       </div>
       {isLive ? (
-        <LiveBar meta={liveMeta} lastUpdate={lastUpdate} error={liveError} onRestart={restartLive} />
+        <LiveBar
+          meta={liveMeta}
+          lastUpdate={lastUpdate}
+          error={liveError}
+          onRestart={restartLive}
+          delaySec={delaySec}
+          onDelayChange={changeDelay}
+          onOpenMini={openMini}
+        />
       ) : (
       <ReplayControls
         playing={playing}
@@ -466,6 +602,7 @@ export default function LivePage({
         speed={speed}
         delayMs={delayMs}
         onSpeedChange={setSpeed}
+        onOpenMini={openMini}
         onSeek={(i) => setFrameIndex(Math.max(0, Math.min(view.frames.length - 1, i)))}
         onTogglePlay={() => setPlaying((p) => !p)}
         onReset={() => {
@@ -492,6 +629,7 @@ export default function LivePage({
           live={isLive}
         />
       )}
+      {pipWin && createPortal(mini, pipWin.document.body)}
     </div>
   );
 }

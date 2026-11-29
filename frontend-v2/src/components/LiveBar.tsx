@@ -8,7 +8,12 @@ type LiveBarProps = {
   lastUpdate: number | null; // 마지막으로 응답을 받은 시각 (Date.now())
   error: string | null;
   onRestart: (fromLap: number, speed: number) => void;
+  delaySec: number;                    // 중계 싱크: 화면을 몇 초 늦출지
+  onDelayChange: (sec: number) => void;
+  onOpenMini: () => void;              // 작은 창으로 띄우기
 };
+
+const DELAY_PRESETS = [0, 10, 20, 30, 45, 60];
 
 function fmt(sec: number) {
   const s = Math.max(0, Math.floor(sec));
@@ -19,7 +24,7 @@ function fmt(sec: number) {
 }
 
 // 실시간 화면 아래 막대: 진행 시간, 갱신 상태, 시연 컨트롤
-function LiveBar({ meta, lastUpdate, error, onRestart }: LiveBarProps) {
+function LiveBar({ meta, lastUpdate, error, onRestart, delaySec, onDelayChange, onOpenMini }: LiveBarProps) {
   // 1초마다 "몇 초 전 갱신"을 다시 그린다
   const [now, setNow] = useState(() => lastUpdate ?? 0);
   useEffect(() => {
@@ -42,9 +47,27 @@ function LiveBar({ meta, lastUpdate, error, onRestart }: LiveBarProps) {
           {label} · {meta ? (simulated ? `${meta.from_lap}랩부터 ${fmt(elapsed)} 진행` : `경기 ${fmt(elapsed)} 진행`) : "연결 중"}
           {meta && meta.speed !== 1 && ` · ${meta.speed}배속`}
         </span>
+        <button type="button" className="replay-speed-btn mini-launch" onClick={onOpenMini}>
+          작은 창으로 띄우기
+        </button>
         <span className="live-info live-ago" role="status">
           {error ? `연결 끊김 · 다시 시도 중 (${error})` : ago === null ? "" : `${ago}초 전 갱신`}
         </span>
+      </div>
+      <div className="replay-row replay-sub sync-row" role="group" aria-label="중계 싱크">
+        <span className="sync-label">중계 싱크</span>
+        <button type="button" className="replay-nav sync-step" onClick={() => onDelayChange(delaySec - 1)}
+          aria-label="1초 덜 늦추기">−</button>
+        <span className="sync-value" aria-live="polite">{delaySec === 0 ? "맞추지 않음" : `${delaySec}초 늦게`}</span>
+        <button type="button" className="replay-nav sync-step" onClick={() => onDelayChange(delaySec + 1)}
+          aria-label="1초 더 늦추기">+</button>
+        <div className="replay-speed">
+          {DELAY_PRESETS.map((d) => (
+            <button key={d} type="button" className={`replay-speed-btn${delaySec === d ? " is-on" : ""}`}
+              onClick={() => onDelayChange(d)}>{d === 0 ? "0" : `${d}초`}</button>
+          ))}
+        </div>
+        <span className="replay-next">TV 중계가 데이터보다 늦게 나와요. 화면의 랩·추월이 중계와 같은 순간에 나오도록 늦추세요.</span>
       </div>
       {simulated && (
       <div className="replay-row replay-sub">

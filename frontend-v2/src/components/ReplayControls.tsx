@@ -18,6 +18,7 @@ type ReplayControlsProps = {
   onReset: () => void;
   onSeek: (index: number) => void;
   onSpeedChange: (speed: ReplaySpeed) => void;
+  onOpenMini?: () => void; // 작은 창으로 띄우기
 };
 
 // 다음 랩까지 남은 시간 (재생 중에만, 장면이 바뀌면 key 로 다시 시작)
@@ -34,7 +35,7 @@ function Countdown({ ms }: { ms: number }) {
 
 function ReplayControls({
   playing, frameIndex, totalFrames, laps, speed, delayMs,
-  onTogglePlay, onReset, onSeek, onSpeedChange,
+  onTogglePlay, onReset, onSeek, onSpeedChange, onOpenMini,
 }: ReplayControlsProps) {
   const atEnd = frameIndex === totalFrames - 1;
 
@@ -75,6 +76,11 @@ function ReplayControls({
           </button>
         </div>
         {playing && !atEnd && <Countdown key={`${frameIndex}-${speed}`} ms={delayMs} />}
+        {onOpenMini && (
+          <button type="button" className="replay-speed-btn mini-launch" onClick={onOpenMini}>
+            작은 창으로 띄우기
+          </button>
+        )}
       </div>
     </div>
   );
