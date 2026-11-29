@@ -10,7 +10,7 @@ import LiveHeader from "@/components/LiveHeader";
 import BattleCard from "@/components/BattleCard";
 import StandingsTable from "@/components/StandingsTable";
 import EventFeed from "@/components/EventFeed";
-import ReplayControls, { DEMO_LAP_MS, type ReplaySpeed } from "@/components/ReplayControls";
+import ReplayControls, { type ReplaySpeed } from "@/components/ReplayControls";
 import TrackMap from "@/components/TrackMap";
 import TeamTheme from "@/components/TeamTheme";
 import BattleDetail from "@/components/BattleDetail";
@@ -19,12 +19,13 @@ import AlertToast from "@/components/AlertToast";
 import { computeAlerts } from "@/lib/alerts";
 import { requestNotificationPermission, showSystemNotification } from "@/lib/notify";
 import {
-  ApiError, DEFAULT_RACE, getLiveObservations, getReplay, predictBattle, raceNameOf, startLive,
+  ApiError, DEFAULT_RACE, getLiveObservations, getReplay, predictBatch, raceNameOf, startLive,
   type LiveMeta,
 } from "@/lib/api";
 import LiveBar from "@/components/LiveBar";
 import {
   buildRealReplay, estimateLapSeconds, probKey, realDelayMs, withProbabilities, type ApiObservation,
+  demoDelayMs, DEMO_LAP_MS,
 } from "@/lib/realReplay";
 import { seasonOf, teamOfDriver } from "@/lib/teams";
 import type { ReplayData } from "@/types";
@@ -236,51 +237,46 @@ export default function LivePage({
     }
   }
 
-  // 실제 경기: 지금 장면과 다음 3장면의 확률을 미리 요청 (재생이 끊기지 않게)
+  // 실제 경기: 장면들의 확률을 한 번에 묶어서 요청 (POST /api/prediction/batch)
+  //  - 리플레이: 지금 장면부터 앞으로 8장면 (재생이 끊기지 않게)
+  //  - 실시간: 최근 3장면 (막 끝난 장면의 마지막 관측도 그래프에 남도록)
   useEffect(() => {
     if (!replay) return;
+    const from = isLive ? Math.max(0, frameIndex - 2) : frameIndex;
+    const to = isLive ? frameIndex + 1 : frameIndex + 8;
     const targets = replay.frames
-      .slice(frameIndex, frameIndex + 4)
+      .slice(from, to)
       .flatMap((f) => f.battles)
       .filter((b) => b.pending && !requested.current.has(probKey(b)));
     if (targets.length === 0) return;
     targets.forEach((b) => requested.current.add(probKey(b)));
 
     async function fetchAll() {
-      // 서버 부담을 줄이려고 6개씩 나눠 요청
-      for (let i = 0; i < targets.length; i += 6) {
-        const chunk = targets.slice(i, i + 6);
-        const results = await Promise.all(
-          chunk.map(async (b) => {
-            try {
-              return { key: probKey(b), value: await predictBattle(b), ok: true };
-            } catch (err) {
-              requested.current.delete(probKey(b)); // 실패한 건 다음에 다시 요청
-              const status = err instanceof ApiError ? err.status : 0;
-              setPredictError(
-                status === 503
-                  ? "백엔드 모델이 준비되지 않아 확률을 계산할 수 없어요."
-                  : status === 0
-                    ? "백엔드 서버에 연결하지 못했어요. 잠시 후 다시 시도해요."
-                    : "확률을 받아 오는 중 오류가 났어요.",
-              );
-              return { key: probKey(b), value: null, ok: false };
-            }
-          }),
-        );
-        const ok = results.filter((r) => r.ok);
-        if (ok.length > 0) {
+      for (let i = 0; i < targets.length; i += 60) {
+        const chunk = targets.slice(i, i + 60);
+        try {
+          const values = await predictBatch(chunk);
           setPredictError(null);
           setProbs((prev) => {
             const next = new Map(prev);
-            ok.forEach((r) => next.set(r.key, r.value));
+            chunk.forEach((b, k) => next.set(probKey(b), values[k] ?? null));
             return next;
           });
+        } catch (err) {
+          chunk.forEach((b) => requested.current.delete(probKey(b))); // 실패한 건 다음에 다시 요청
+          const status = err instanceof ApiError ? err.status : 0;
+          setPredictError(
+            status === 503
+              ? "백엔드 모델이 준비되지 않아 확률을 계산할 수 없어요."
+              : status === 0
+                ? "백엔드 서버에 연결하지 못했어요. 잠시 후 다시 시도해요."
+                : "확률을 받아 오는 중 오류가 났어요.",
+          );
         }
       }
     }
     fetchAll();
-  }, [frameIndex, replay]);
+  }, [frameIndex, replay, isLive]);
 
   // 받아 온 확률을 채운 장면들 (예시 데이터는 그대로)
   const view = useMemo(
@@ -294,7 +290,7 @@ export default function LivePage({
   useEffect(() => {
     if (!playing || !replay) return;
     const lastIndex = replay.frames.length - 1;
-    const delay = speed === "demo" ? DEMO_LAP_MS : realDelayMs(replay.frames, frameIndex);
+    const delay = speed === "demo" ? demoDelayMs(replay.frames, frameIndex) : realDelayMs(replay.frames, frameIndex);
     const id = setTimeout(() => {
       setFrameIndex((i) => Math.min(i + 1, lastIndex));
       if (frameIndex + 1 >= lastIndex) setPlaying(false); // 마지막 장면이면 멈춤
@@ -389,25 +385,28 @@ export default function LivePage({
   const state = view.frames[frameIndex];
 
   // 지금 장면까지, 선택된 배틀의 랩별 확률·간격 기록 (아직 재생되지 않은 장면은 제외)
-  const history = selectedId
+  // 선택된 배틀이 처음 나온 기록 (누가 누구를 쫓았는지: 이후로는 두 차 조합으로 찾는다)
+  const selectedOrigin = selectedId
+    ? view.frames.flatMap((f) => f.battles).find((b) => b.battle_id === selectedId)
+    : undefined;
+  const samePair = (b: { attacker_code: string; defender_code: string }) =>
+    !!selectedOrigin &&
+    b.attacker_code === selectedOrigin.attacker_code &&
+    b.defender_code === selectedOrigin.defender_code;
+
+  // 지금 장면까지 선택된 두 차의 확률·간격 기록 (한 랩에 여러 점, 가로축은 랩 안 위치까지)
+  const history = selectedOrigin
     ? view.frames.slice(0, frameIndex + 1).flatMap((frame) =>
-        frame.battles
-          .filter((b) => b.battle_id === selectedId)
-          .map((b) => ({
-            lap: frame.lap,
-            probability: b.probability === null ? null : Math.round(b.probability * 100),
-            gap: b.gap,
-          }))
+        frame.battles.filter(samePair).map((b) => ({
+          lap: Math.round((frame.lap_pos ?? frame.lap) * 100) / 100,
+          probability: b.probability === null ? null : Math.round(b.probability * 100),
+          gap: b.gap,
+        }))
       )
     : [];
 
   // 지금 장면에서 선택된 배틀 (추월 등으로 끝났으면 undefined)
-  const selectedBattle = state.battles.find((b) => b.battle_id === selectedId);
-
-  // 선택된 배틀이 처음 나온 기록 (끝난 뒤에도 누가 누구를 쫓았는지 알기 위해)
-  const selectedOrigin = selectedId
-    ? view.frames.flatMap((f) => f.battles).find((b) => b.battle_id === selectedId)
-    : undefined;
+  const selectedBattle = state.battles.find(samePair);
 
   // 배틀이 끝났다면 그 결과 이벤트 (예: "HAM → RUS 추월 성공")
   const selectedOutcome =
@@ -444,7 +443,7 @@ export default function LivePage({
   const prevState = frameIndex > 0 ? view.frames[frameIndex - 1] : null;
 
   // 다음 장면까지 시간과 이 경기의 대표 랩 시간 (트랙 개념도·남은 시간 표시용)
-  const delayMs = speed === "demo" ? DEMO_LAP_MS : realDelayMs(view.frames, frameIndex);
+  const delayMs = speed === "demo" ? demoDelayMs(view.frames, frameIndex) : realDelayMs(view.frames, frameIndex);
   const lapSeconds = estimateLapSeconds(view.frames);
 
   // 이전 장면에서 같은 배틀의 확률 찾기 (없으면 null)
@@ -594,7 +593,12 @@ export default function LivePage({
               labelCodes={top3[0] ? [top3[0].attacker_code, top3[0].defender_code] : []}
               lapSeconds={lapSeconds}
               running={isLive ? !stale && !liveMeta?.finished : playing && frameIndex < view.frames.length - 1}
-              durationMs={isLive ? (lapSeconds * 1000) / (liveMeta?.speed ?? 1) : delayMs}
+              durationMs={
+                isLive
+                  ? (lapSeconds * 1000) / (liveMeta?.speed ?? 1)
+                  : speed === "demo" ? DEMO_LAP_MS : lapSeconds * 1000
+              }
+              startFraction={(state.lap_pos ?? state.lap) - state.lap}
               season={season}
               track={trackFor(isLive ? liveMeta?.race_id : race)}
             />

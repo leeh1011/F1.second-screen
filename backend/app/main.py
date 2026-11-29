@@ -8,6 +8,8 @@ from fastapi.middleware.gzip import GZipMiddleware
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.api.replay import PredictionRequest, PredictionResponse, predict_observation, router
+from app.services.replay_service import candidates, predict as replay_predict
+import pandas as pd
 from app.core.config import settings
 from app.live.live import router as live_router
 from app.api.commentary import router as commentary_router
@@ -111,6 +113,42 @@ def health():
     return {"status": "ok", "prediction_ready": predictor is not None,
             "model": getattr(app.state, 'overtake_model', ''),
             "variant": predictor['inference_variant'] if predictor is not None else None}
+
+
+class BatchItem(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    battle_id: str = Field(pattern=r'^[1-9][0-9]*-[1-9][0-9]*-[1-9][0-9]*$', max_length=80)
+    prediction_time: str = Field(max_length=40)
+
+
+class BatchRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    items: list[BatchItem] = Field(min_length=1, max_length=60)
+
+
+@app.post("/api/prediction/batch")
+def predict_batch(body: BatchRequest, request: Request):
+    """여러 관측의 추월 확률을 한 번에 (화면이 한 랩에 여러 번 갱신되도록 요청 수를 줄인다).
+    관측이 없거나(404) 예측 조건이 안 되면(422) 그 항목만 probability=null."""
+    predictor = getattr(request.app.state, 'overtake_predictor', None)
+    if predictor is None:
+        raise HTTPException(503, '학습된 모델이 준비되지 않았습니다.')
+    results = []
+    tables = {}
+    for item in body.items:
+        session_key = int(item.battle_id.split('-')[0])
+        try:
+            if session_key not in tables:
+                tables[session_key] = candidates(session_key)
+            data = tables[session_key]
+            selected = data.loc[data.battle_id.eq(item.battle_id)
+                                & data.prediction_time.eq(pd.Timestamp(item.prediction_time))]
+            probability = None if selected.empty else replay_predict(selected, predictor)
+        except HTTPException:
+            probability = None
+        results.append({'battle_id': item.battle_id, 'prediction_time': item.prediction_time,
+                        'probability': probability})
+    return {'results': results}
 
 
 @app.post("/api/prediction/overtake", response_model=PredictionResponse | OvertakeResponse)

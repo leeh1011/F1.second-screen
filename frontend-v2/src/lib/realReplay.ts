@@ -42,18 +42,33 @@ function toTyre(compound: string | null, age: number | null): Tyre {
 
 const round3 = (v: number) => Math.round(v * 1000) / 1000;
 
-export function buildRealReplay(raceName: string, season: number, rows: ApiObservation[]): ReplayData {
-  // 1) 랩별로 나누기 (시간 순)
-  const sorted = [...rows].sort((a, b) => a.prediction_time.localeCompare(b.prediction_time));
-  const byLap = new Map<number, ApiObservation[]>();
+// 한 장면이 담는 시간 (초). 랩(약 80초)마다 5~6번 갱신된다.
+export const STEP_SECONDS = 15;
+
+export function buildRealReplay(
+  raceName: string, season: number, rows: ApiObservation[], stepSeconds = STEP_SECONDS,
+): ReplayData {
+  // 1) 시간 순으로 정렬해 stepSeconds 단위 장면으로 나누기
+  const sorted = [...rows]
+    .filter((r) => r.attacker_lap !== null)
+    .sort((a, b) => a.prediction_time.localeCompare(b.prediction_time));
+  const chunks: { lap: number; obs: ApiObservation[] }[] = [];
+  let chunkStart = -Infinity;
   for (const r of sorted) {
-    if (r.attacker_lap === null) continue;
-    const list = byLap.get(r.attacker_lap) ?? [];
-    list.push(r);
-    byLap.set(r.attacker_lap, list);
+    const t = Date.parse(r.prediction_time);
+    if (t - chunkStart >= stepSeconds * 1000 || chunks.length === 0) {
+      chunks.push({ lap: 0, obs: [] });
+      chunkStart = t;
+    }
+    chunks[chunks.length - 1].obs.push(r);
   }
-  const laps = [...byLap.keys()].sort((a, b) => a - b);
-  const totalLaps = laps[laps.length - 1] ?? 0;
+  // 장면의 랩 = 그 장면에서 관측된 가장 앞선 랩 (앞 장면보다 작아지지 않게)
+  let maxLap = 0;
+  for (const c of chunks) {
+    for (const r of c.obs) maxLap = Math.max(maxLap, r.attacker_lap!);
+    c.lap = maxLap;
+  }
+  const totalLaps = maxLap;
   const code = (n: number) => codeOfNumber(n, season);
 
   const frames: LiveState[] = [];
@@ -69,8 +84,7 @@ export function buildRealReplay(raceName: string, season: number, rows: ApiObser
   let prevStandings: Standing[] = [];
   let prevTime: string | null = null;
 
-  for (const lap of laps) {
-    const obs = byLap.get(lap)!;
+  for (const { lap, obs } of chunks) {
 
     // 0) 앞 랩과 사이가 비어 있으면 "관측 없음" 장면을 하나 넣는다
     if (prevLap !== null && lap - prevLap > 1) {
@@ -155,7 +169,7 @@ export function buildRealReplay(raceName: string, season: number, rows: ApiObser
       else if (status === "YELLOW") events.unshift({ lap, message: "옐로 플래그, 예측 일시 중지" });
       else events.unshift({ lap, message: "트랙 정상화, 예측 재개" });
     }
-    // 직전 랩에 배틀하던 두 차의 순위가 뒤집혔으면 추월 (피트 관련 랩은 제외)
+    // 직전 장면에 배틀하던 두 차의 순위가 뒤집혔으면 추월 (피트 관련 랩은 제외)
     const pitCars = new Set(
       obs.filter((r) => r.pit_related_lap).flatMap((r) => [r.attacker_number, r.defender_number].map(code)),
     );
@@ -188,7 +202,15 @@ export function buildRealReplay(raceName: string, season: number, rows: ApiObser
     prevLap = lap;
     prevTime = obs[obs.length - 1].prediction_time;
     prevStandings = standings;
-    prevBattles = battles; // 바로 앞 랩의 배틀만 비교 (SC 동안 바뀐 순위는 추월로 보지 않음)
+    prevBattles = battles; // 바로 앞 장면의 배틀만 비교 (SC 동안 바뀐 순위는 추월로 보지 않음)
+  }
+
+  // 같은 랩 안의 장면에 소수 랩 위치를 붙인다 (그래프 가로축: 22, 22.2, 22.4 ...)
+  for (let i = 0; i < frames.length; ) {
+    let j = i;
+    while (j < frames.length && frames[j].lap === frames[i].lap) j++;
+    for (let k = i; k < j; k++) frames[k].lap_pos = frames[i].lap + (k - i) / (j - i);
+    i = j;
   }
 
   return { race_name: raceName, frames };
@@ -239,15 +261,26 @@ export function realDelayMs(frames: LiveState[], i: number): number {
   return Math.max(1000, Date.parse(b) - Date.parse(a));
 }
 
-// 경기의 대표 랩 시간 (초): 연속한 랩 사이 시간의 중앙값. 트랙 개념도에서 간격(초) → 거리 변환에 쓴다
+// 경기의 대표 랩 시간 (초): 연속한 두 랩의 첫 장면 사이 시간의 중앙값. 트랙 지도에서 간격(초) → 거리 변환에 쓴다
 export function estimateLapSeconds(frames: LiveState[]): number {
+  const firstOfLap = new Map<number, number>();
+  for (const f of frames) {
+    if (f.time && f.track_status !== "NO_DATA" && !firstOfLap.has(f.lap)) firstOfLap.set(f.lap, Date.parse(f.time));
+  }
   const laps: number[] = [];
-  for (let i = 0; i + 1 < frames.length; i++) {
-    const a = frames[i].time;
-    const b = frames[i + 1].time;
-    if (a && b && frames[i + 1].lap - frames[i].lap === 1) laps.push((Date.parse(b) - Date.parse(a)) / 1000);
+  for (const [lap, t] of firstOfLap) {
+    const next = firstOfLap.get(lap + 1);
+    if (next !== undefined) laps.push((next - t) / 1000);
   }
   if (laps.length === 0) return DEFAULT_LAP_SECONDS;
   laps.sort((x, y) => x - y);
   return laps[Math.floor(laps.length / 2)];
+}
+
+// 시연용 재생: 랩 하나를 5초에 보여 주도록, 그 랩의 장면 수로 나눈 시간 (밀리초)
+export const DEMO_LAP_MS = 5000;
+export function demoDelayMs(frames: LiveState[], i: number): number {
+  const lap = frames[i]?.lap;
+  const n = frames.filter((f) => f.lap === lap).length || 1;
+  return Math.max(700, DEMO_LAP_MS / n);
 }

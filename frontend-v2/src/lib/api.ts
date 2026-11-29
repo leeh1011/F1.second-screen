@@ -69,6 +69,19 @@ export async function getReplay(raceId = "2024-bahrain"): Promise<ReplayData | n
   return getRealReplay(summary);
 }
 
+// 여러 관측의 추월 확률을 한 번에: POST /api/prediction/batch (최대 60개)
+// 관측이 없거나 예측 조건이 안 되는 항목은 null (계산 불가)
+export async function predictBatch(
+  items: Pick<Battle, "battle_id" | "prediction_time">[],
+): Promise<(number | null)[]> {
+  const res = await fetchJson<{ results: { probability: number | null }[] }>("/api/prediction/batch", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ items: items.map((b) => ({ battle_id: b.battle_id, prediction_time: b.prediction_time })) }),
+  });
+  return res.results.map((r) => r.probability);
+}
+
 // 추월 확률 예측: POST /api/prediction/overtake
 // 404(관측 없음)·422(예측 조건 미충족)는 "계산 불가"(null), 그 밖의 오류는 ApiError
 export async function predictBattle(battle: Pick<Battle, "battle_id" | "prediction_time">): Promise<number | null> {

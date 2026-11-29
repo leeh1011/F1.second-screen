@@ -1,11 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { DEMO_LAP_MS } from "@/lib/realReplay";
 
 export type ReplaySpeed = "real" | "demo";
 
-// 시연용: 랩 하나를 몇 초에 보여 줄지
-export const DEMO_LAP_MS = 5000;
 
 type ReplayControlsProps = {
   playing: boolean;
@@ -38,6 +37,12 @@ function ReplayControls({
   onTogglePlay, onReset, onSeek, onSpeedChange, onOpenMini,
 }: ReplayControlsProps) {
   const atEnd = frameIndex === totalFrames - 1;
+  // 진행 점은 랩마다 하나 (한 랩에 장면이 여러 개라도). 누르면 그 랩의 첫 장면으로
+  const lapStarts: { lap: number; index: number }[] = [];
+  laps.forEach((lap, i) => {
+    if (lapStarts.length === 0 || lapStarts[lapStarts.length - 1].lap !== lap) lapStarts.push({ lap, index: i });
+  });
+  const currentLap = laps[frameIndex];
 
   return (
     <div className="replay" role="group" aria-label="리플레이 컨트롤">
@@ -46,22 +51,22 @@ function ReplayControls({
           {playing && !atEnd ? "일시정지" : "재생"}
         </button>
         <button className="replay-nav" onClick={() => onSeek(frameIndex - 1)} disabled={frameIndex === 0}
-          aria-label="이전 랩">◀</button>
+          aria-label="이전 장면">◀</button>
         <button className="replay-nav" onClick={() => onSeek(frameIndex + 1)} disabled={atEnd}
-          aria-label="다음 랩">▶</button>
+          aria-label="다음 장면">▶</button>
         <div className="replay-steps">
-          {Array.from({ length: totalFrames }, (_, i) => (
+          {lapStarts.map(({ lap, index }) => (
             <button
-              key={i}
+              key={index}
               type="button"
-              className={`replay-step${i <= frameIndex ? " replay-step-on" : ""}`}
-              onClick={() => onSeek(i)}
-              aria-label={`${laps[i]}랩으로 이동`}
-              aria-current={i === frameIndex ? "step" : undefined}
+              className={`replay-step${lap <= currentLap ? " replay-step-on" : ""}`}
+              onClick={() => onSeek(index)}
+              aria-label={`${lap}랩으로 이동`}
+              aria-current={lap === currentLap ? "step" : undefined}
             />
           ))}
         </div>
-        <span className="replay-count">{frameIndex + 1}/{totalFrames}</span>
+        <span className="replay-count">{currentLap}/{laps[laps.length - 1]}랩</span>
         <button className="replay-reset" onClick={onReset}>처음으로</button>
       </div>
       <div className="replay-row replay-sub">
