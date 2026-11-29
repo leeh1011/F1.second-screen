@@ -4,6 +4,7 @@ import { use, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import MiniView from "@/components/MiniView";
 import AiComment from "@/components/AiComment";
+import OtherBattles from "@/components/OtherBattles";
 import { trackFor } from "@/lib/tracks";
 import Link from "next/link";
 import LiveHeader from "@/components/LiveHeader";
@@ -96,6 +97,7 @@ export default function LivePage({
   // 세컨드 스크린이라 기본은 실제 경기 속도, 발표·시연할 때는 랩당 5초
   const [speed, setSpeed] = useState<ReplaySpeed>("real");
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [showOthers, setShowOthers] = useState(false); // 나머지 배틀 후보 펼치기
   const [missing, setMissing] = useState(false); // 재생할 수 없는 경기
   const [loadError, setLoadError] = useState<string | null>(null);    // 실제 경기 데이터를 못 받음
   const [predictError, setPredictError] = useState<string | null>(null); // 확률 요청 실패
@@ -481,6 +483,15 @@ export default function LivePage({
     .sort((a, b) => (b.probability ?? 0) - (a.probability ?? 0))
     .slice(0, 3);
   const battleCodes = top3.flatMap((b) => [b.attacker_code, b.defender_code]);
+  // 상위 3개를 뺀 나머지 후보: 확률 높은 순, 계산 불가는 뒤에 간격 순
+  const topIds = new Set(top3.map((b) => b.battle_id));
+  const others = state.battles
+    .filter((b) => !topIds.has(b.battle_id))
+    .sort((a, b) =>
+      a.probability !== null && b.probability !== null
+        ? b.probability - a.probability
+        : a.probability !== null ? -1 : b.probability !== null ? 1 : a.gap - b.gap,
+    );
 
   // 선두 팀 색이 화면 전체의 테마가 된다
   const season = seasonOf(state.race_name);
@@ -598,6 +609,14 @@ export default function LivePage({
                   onSelect={() => setSelectedId(b.battle_id)}
                 />
               ))}
+              <OtherBattles
+                battles={others}
+                prevProbability={prevProbability}
+                season={season}
+                open={showOthers}
+                onToggle={() => setShowOthers((v) => !v)}
+                onSelect={(id) => setSelectedId(id)}
+              />
             </div>
           )}
         </section>

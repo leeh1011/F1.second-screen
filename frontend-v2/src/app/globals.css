@@ -1951,3 +1951,138 @@ body:has(.mini-transparent) {
   width: 64px;
   accent-color: var(--accent);
 }
+
+/* ---------- 나머지 배틀 후보 ---------- */
+.others {
+  margin-top: 6px;
+}
+
+.others-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 40px;
+  border: 1px dashed var(--line);
+  background: transparent;
+  color: var(--sidewall);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.others-toggle:hover {
+  border-color: var(--sidewall);
+  color: var(--ink);
+}
+
+.others-list {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.others-row {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 52px minmax(60px, 120px) 84px;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 12px;
+  border: 0;
+  background: var(--pitwall);
+  box-shadow: inset 3px 0 0 var(--accent);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.others-row:hover {
+  background: var(--gantry);
+}
+
+.others-rank {
+  color: var(--sidewall);
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 18px;
+}
+
+.others-who {
+  overflow: hidden;
+  font-size: 14px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.others-who b {
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 900;
+  font-size: 18px;
+  color: var(--accent);
+}
+
+.others-who small {
+  color: var(--sidewall);
+  font-size: 12px;
+}
+
+.others-gap {
+  color: var(--sidewall);
+  font-size: 13px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.others-meter {
+  height: 4px;
+  background: var(--gantry);
+}
+
+.others-meter i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+.others-prob {
+  display: flex;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: 4px;
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 900;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.others-prob i {
+  font-family: var(--body);
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.others-prob .up {
+  color: var(--flag-green);
+}
+
+.others-prob .down {
+  color: var(--sidewall);
+}
+
+@media (max-width: 640px) {
+  .others-row {
+    grid-template-columns: 22px minmax(0, 1fr) 44px 64px;
+  }
+
+  .others-meter {
+    display: none;
+  }
+}
