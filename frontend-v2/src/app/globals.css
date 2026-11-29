@@ -1568,3 +1568,227 @@ a.replay-item:hover {
   }
 }
 
+
+/* ---------- 중계 싱크 ---------- */
+.sync-row {
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-start;
+}
+
+.live-bar .replay-row {
+  flex-wrap: wrap;
+}
+
+.sync-label {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.sync-step {
+  width: 30px;
+  height: 30px;
+}
+
+.sync-value {
+  min-width: 76px;
+  font-size: 13px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.mini-launch {
+  flex: none;
+}
+
+/* ---------- 작은 창 (중계 화면 모서리에 띄우는 버전) ---------- */
+.mini-body {
+  margin: 0;
+  background: var(--tarmac);
+}
+
+/* 작은 창 전용 주소에서는 사이트 머리글을 숨긴다 */
+body:has(.mini-page) .site-header {
+  display: none;
+}
+
+body:has(.mini-page) .content {
+  padding: 0;
+}
+
+.mini {
+  display: grid;
+  gap: 8px;
+  min-height: 100vh;
+  padding: 10px 12px;
+  /* 중계 화면 위에 얹혀도 덜 거슬리도록 반투명 + 흐림 */
+  background: color-mix(in srgb, var(--tarmac) 78%, transparent);
+  backdrop-filter: blur(6px);
+  color: var(--ink);
+  font-family: var(--body);
+  align-content: start;
+}
+
+.mini-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.mini-badge {
+  height: 22px;
+  padding: 0 10px 0 8px;
+  font-size: 12px;
+}
+
+.mini-tag {
+  padding: 2px 8px;
+  background: var(--gantry);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.mini-race {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--sidewall);
+  font-size: 12px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.mini-lap {
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 900;
+  font-size: 24px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.mini-lap small {
+  color: var(--sidewall);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.mini-note {
+  padding: 12px 8px;
+  color: var(--sidewall);
+  font-size: 13px;
+  text-align: center;
+}
+
+.mini-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mini-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 8px;
+  width: 100%;
+  padding: 7px 10px 6px;
+  border: 0;
+  background: color-mix(in srgb, var(--pitwall) 85%, transparent);
+  box-shadow: inset 3px 0 0 var(--accent);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mini-row:hover {
+  background: var(--gantry);
+}
+
+.mini-who {
+  display: grid;
+  font-size: 14px;
+}
+
+.mini-who b {
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 900;
+  font-size: 18px;
+  color: var(--accent);
+}
+
+.mini-who small {
+  color: var(--sidewall);
+  font-size: 11px;
+}
+
+.mini-prob {
+  display: grid;
+  justify-items: end;
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 900;
+  font-size: 30px;
+  line-height: 1;
+}
+
+.mini-prob small {
+  font-size: 14px;
+}
+
+.mini-prob i {
+  font-family: var(--body);
+  font-style: normal;
+  font-weight: 700;
+  font-size: 11px;
+}
+
+.mini-prob .up {
+  color: var(--flag-green);
+}
+
+.mini-prob .down {
+  color: var(--sidewall);
+}
+
+.mini-meter {
+  grid-column: 1 / -1;
+  height: 3px;
+  background: var(--gantry);
+}
+
+.mini-meter i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+.mini-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mini-event {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--sidewall);
+  font-size: 11px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.mini-open {
+  flex: none;
+  padding: 4px 10px;
+  border: 0;
+  background: var(--gantry);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
