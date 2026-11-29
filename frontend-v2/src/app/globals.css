@@ -1520,6 +1520,20 @@ a.replay-item:hover {
   stroke-linejoin: round;
 }
 
+.track-real .track-edge {
+  stroke-width: 26;
+}
+
+.track-real .track-road {
+  stroke-width: 18;
+}
+
+.track-finish-dot {
+  fill: var(--ink);
+  stroke: var(--tarmac);
+  stroke-width: 3;
+}
+
 .track-finish {
   stroke: var(--ink);
   stroke-width: 6;

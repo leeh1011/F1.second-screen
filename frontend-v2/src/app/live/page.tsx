@@ -4,6 +4,7 @@ import { use, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import MiniView from "@/components/MiniView";
 import AiComment from "@/components/AiComment";
+import { trackFor } from "@/lib/tracks";
 import Link from "next/link";
 import LiveHeader from "@/components/LiveHeader";
 import BattleCard from "@/components/BattleCard";
@@ -595,6 +596,7 @@ export default function LivePage({
               running={isLive ? !stale && !liveMeta?.finished : playing && frameIndex < view.frames.length - 1}
               durationMs={isLive ? (lapSeconds * 1000) / (liveMeta?.speed ?? 1) : delayMs}
               season={season}
+              track={trackFor(isLive ? liveMeta?.race_id : race)}
             />
           </section>
           <section aria-labelledby="standings-title">
