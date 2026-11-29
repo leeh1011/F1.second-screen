@@ -26,7 +26,14 @@ type BattleDetailProps = {
   onClose: () => void;
 };
 
-const lapTick = (v: number) => `${v}랩`;
+const lapTick = (v: number) => `${Math.floor(v)}랩`;
+// 툴팁: 22.4 → "22랩 중반" 처럼 랩 안 위치를 말로
+const lapLabel = (v: unknown) => {
+  const n = Number(v);
+  const lap = Math.floor(n);
+  const f = n - lap;
+  return `${lap}랩${f === 0 ? " 시작" : f < 0.4 ? " 초반" : f < 0.7 ? " 중반" : " 후반"}`;
+};
 
 function BattleDetail({
   battleId, season, battle, attackerCode, defenderCode, outcome, pauseReason, history,
@@ -95,11 +102,12 @@ function BattleDetail({
           <ResponsiveContainer width="100%" height={180}>
             <LineChart data={history} margin={{ top: 8, right: 16, bottom: 0, left: -16 }}>
               <CartesianGrid stroke="var(--line)" vertical={false} />
-              <XAxis dataKey="lap" stroke="var(--sidewall)" tickFormatter={lapTick} />
+              <XAxis dataKey="lap" type="number" domain={["dataMin", "dataMax"]} allowDecimals={false}
+                stroke="var(--sidewall)" tickFormatter={lapTick} />
               <YAxis domain={[0, 100]} stroke="var(--sidewall)" />
               <Tooltip
                 contentStyle={{ background: "var(--tarmac)", border: "1px solid var(--line)" }}
-                labelFormatter={(label) => `${label}랩`}
+                labelFormatter={lapLabel}
                 formatter={(v) => [`${v}%`, "확률"]}
               />
               <Line
@@ -107,7 +115,7 @@ function BattleDetail({
                 dataKey="probability"
                 stroke="var(--accent)"
                 strokeWidth={3}
-                dot={{ r: 4, fill: "var(--accent)" }}
+                dot={{ r: 2.5, fill: "var(--accent)" }}
                 connectNulls={false}
                 isAnimationActive={false}
               />
@@ -120,11 +128,12 @@ function BattleDetail({
           <ResponsiveContainer width="100%" height={140}>
             <LineChart data={history} margin={{ top: 8, right: 16, bottom: 0, left: -16 }}>
               <CartesianGrid stroke="var(--line)" vertical={false} />
-              <XAxis dataKey="lap" stroke="var(--sidewall)" tickFormatter={lapTick} />
+              <XAxis dataKey="lap" type="number" domain={["dataMin", "dataMax"]} allowDecimals={false}
+                stroke="var(--sidewall)" tickFormatter={lapTick} />
               <YAxis domain={[0, 2.5]} stroke="var(--sidewall)" />
               <Tooltip
                 contentStyle={{ background: "var(--tarmac)", border: "1px solid var(--line)" }}
-                labelFormatter={(label) => `${label}랩`}
+                labelFormatter={lapLabel}
                 formatter={(v) => [`${v}초`, "간격"]}
               />
               <Line
@@ -132,7 +141,7 @@ function BattleDetail({
                 dataKey="gap"
                 stroke="var(--ink)"
                 strokeWidth={2}
-                dot={{ r: 3, fill: "var(--ink)" }}
+                dot={{ r: 2, fill: "var(--ink)" }}
                 isAnimationActive={false}
               />
             </LineChart>

@@ -11,7 +11,8 @@ type TrackMapProps = {
   labelCodes: string[];    // 이름을 띄울 차 (겹치지 않게 가장 확률 높은 배틀만)
   lapSeconds: number;      // 이 경기의 대표 랩 시간 (초): 간격(초) → 트랙 위 거리
   running: boolean;        // 재생 중이면 차들이 트랙을 따라 돈다
-  durationMs: number;      // 이 장면이 화면에 머무는 시간 (= 한 바퀴 도는 시간)
+  durationMs: number;      // 한 바퀴 도는 데 걸리는 화면 시간 (밀리초)
+  startFraction?: number;  // 이 장면이 랩의 어디쯤인지 (0~1): 선두가 출발선에서 이만큼 지난 곳에서 시작
   season?: number;
   track?: TrackShape | null; // 실제 서킷 모양 (없으면 개념용 모양)
 };
@@ -80,7 +81,9 @@ function placeCars(standings: Standing[]) {
   });
 }
 
-function TrackMap({ standings, battleCodes, labelCodes, lapSeconds, running, durationMs, season, track }: TrackMapProps) {
+function TrackMap({
+  standings, battleCodes, labelCodes, lapSeconds, running, durationMs, startFraction = 0, season, track,
+}: TrackMapProps) {
   // 재생 중에는 0.1초마다 진행률을 올려 차들이 한 바퀴를 돈다 (장면이 바뀌면 key 로 다시 0부터)
   const [elapsed, setElapsed] = useState(0);
   useEffect(() => {
@@ -88,7 +91,7 @@ function TrackMap({ standings, battleCodes, labelCodes, lapSeconds, running, dur
     const id = setInterval(() => setElapsed((e) => e + 100), 100);
     return () => clearInterval(id);
   }, [running]);
-  const lapProgress = Math.min(1, elapsed / Math.max(1, durationMs));
+  const lapProgress = startFraction + elapsed / Math.max(1, durationMs);
 
   const cars = placeCars(standings);
   const unknown = cars.filter((c) => c.estimated).length;

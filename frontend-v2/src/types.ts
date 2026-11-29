@@ -29,6 +29,7 @@ export type LiveState = {
   standings: Standing[];
   events: LiveEvent[];
   time?: string; // 실제 데이터: 이 장면(랩)의 마지막 관측 시각. 실제 속도 재생에 쓴다
+  lap_pos?: number; // 실제 데이터: 랩 안 위치를 포함한 랩 (예: 22.4). 그래프 가로축에 쓴다
 };
 
 //순위표 한 줄
