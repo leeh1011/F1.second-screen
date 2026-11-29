@@ -57,8 +57,8 @@ export default async function Home() {
           <div className="hero-actions">
             {HAS_API ? (
               <>
-                <Link href="/live?race=11404" className="btn btn-primary">실제 경기로 체험하기</Link>
-                <Link href="/live?race=2024-bahrain" className="btn btn-quiet">예시 리플레이</Link>
+                <Link href="/live?mode=live" className="btn btn-primary">실시간 중계 보기</Link>
+                <Link href="/live?race=11404" className="btn btn-quiet">실제 경기 리플레이</Link>
               </>
             ) : (
               <Link href="/live?race=2024-bahrain" className="btn btn-primary">예시 리플레이 보기</Link>
@@ -90,16 +90,29 @@ export default async function Home() {
       <section className="home-section start" aria-labelledby="start-title">
         <h2 id="start-title" className="section-title">경기 고르기</h2>
 
-        <div className="start-live">
-          <span className="start-live-dot" aria-hidden="true" />
-          <div>
-            <p className="start-live-title">실시간 경기</p>
-            <p className="start-live-desc">
-              지금 진행 중인 경기가 없어요. 실시간 연동은 준비 중이라, 아래 실제 경기 리플레이로 먼저 체험해 보세요.
-              리플레이는 실제 경기 속도로 재생되고, 시연용 빠른 재생도 고를 수 있어요.
-            </p>
+        {HAS_API ? (
+          <Link href="/live?mode=live" className="start-live start-live-on">
+            <span className="live-badge">LIVE</span>
+            <div>
+              <p className="start-live-title">실시간 중계 (시뮬레이션)</p>
+              <p className="start-live-desc">
+                저장된 실제 경기를 서버 시계에 맞춰 흘려보내요. 모두가 같은 순간을 보고, 5초마다 새 관측과 확률이 들어와요.
+                실제 라이브 피드는 유료 데이터가 필요해 지금은 시뮬레이션으로 보여 드려요.
+              </p>
+            </div>
+            <span className="replay-item-go">보기 →</span>
+          </Link>
+        ) : (
+          <div className="start-live">
+            <span className="start-live-dot" aria-hidden="true" />
+            <div>
+              <p className="start-live-title">실시간 경기</p>
+              <p className="start-live-desc">
+                백엔드 서버에 연결하면 실시간 중계(시뮬레이션)를 볼 수 있어요. 아래 예시 리플레이로 먼저 체험해 보세요.
+              </p>
+            </div>
           </div>
-        </div>
+        )}
 
         <ul className="replay-list">
           {replays.map((r) => (

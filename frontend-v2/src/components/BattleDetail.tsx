@@ -21,6 +21,7 @@ type BattleDetailProps = {
   playing: boolean;
   atEnd: boolean;
   onTogglePlay: () => void;
+  live?: boolean; // 실시간 중계: 재생 버튼 대신 LIVE 표시
   onClose: () => void;
 };
 
@@ -28,7 +29,7 @@ const lapTick = (v: number) => `${v}랩`;
 
 function BattleDetail({
   battleId, season, battle, attackerCode, defenderCode, outcome, pauseReason, history,
-  lap, playing, atEnd, onTogglePlay, onClose,
+  lap, playing, atEnd, onTogglePlay, onClose, live = false,
 }: BattleDetailProps) {
   const first = history[0];
   const last = history[history.length - 1];
@@ -54,9 +55,13 @@ function BattleDetail({
         </header>
 
         <div className="detail-controls">
-          <button type="button" className="detail-play" onClick={onTogglePlay} disabled={atEnd}>
-            {playing && !atEnd ? "일시정지" : "재생"}
-          </button>
+          {live ? (
+            <span className="live-badge">LIVE</span>
+          ) : (
+            <button type="button" className="detail-play" onClick={onTogglePlay} disabled={atEnd}>
+              {playing && !atEnd ? "일시정지" : "재생"}
+            </button>
+          )}
           <span className="detail-lap">{lap}랩</span>
         </div>
 

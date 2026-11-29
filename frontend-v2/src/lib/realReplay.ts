@@ -199,7 +199,14 @@ export const probKey = (b: Pick<Battle, "battle_id" | "prediction_time">) =>
   `${b.battle_id}|${b.prediction_time}`;
 
 // 받아 둔 확률을 장면에 채워 넣는다. 아직 못 받은 배틀은 pending 으로 남는다.
-export function withProbabilities(replay: ReplayData, probs: Map<string, number | null>): ReplayData {
+// keepLast: 실시간 모드에서 새 관측의 확률을 받기 전까지 같은 배틀의 직전 확률을 보여 준다 (화면 깜빡임 방지)
+export function withProbabilities(
+  replay: ReplayData,
+  probs: Map<string, number | null>,
+  keepLast = false,
+): ReplayData {
+  const latest = new Map<string, number | null>();
+  if (keepLast) probs.forEach((v, k) => latest.set(k.split("|")[0], v)); // 넣은 순서 = 시간 순서
   return {
     ...replay,
     frames: replay.frames.map((f) => ({
@@ -207,7 +214,11 @@ export function withProbabilities(replay: ReplayData, probs: Map<string, number 
       battles: f.battles.map((b) => {
         if (!b.pending) return b;
         const key = probKey(b);
-        if (!probs.has(key)) return b;
+        if (!probs.has(key)) {
+          return keepLast && latest.has(b.battle_id)
+            ? { ...b, probability: latest.get(b.battle_id) ?? null, pending: false }
+            : b;
+        }
         return { ...b, probability: probs.get(key) ?? null, pending: false };
       }),
     })),

@@ -14,18 +14,25 @@ import AlertSettings from "@/components/AlertSettings";
 import AlertToast from "@/components/AlertToast";
 import { computeAlerts } from "@/lib/alerts";
 import { requestNotificationPermission, showSystemNotification } from "@/lib/notify";
-import { ApiError, DEFAULT_RACE, getReplay, predictBattle } from "@/lib/api";
-import { estimateLapSeconds, probKey, realDelayMs, withProbabilities } from "@/lib/realReplay";
+import {
+  ApiError, DEFAULT_RACE, getLiveObservations, getReplay, predictBattle, raceNameOf, startLive,
+  type LiveMeta,
+} from "@/lib/api";
+import LiveBar from "@/components/LiveBar";
+import {
+  buildRealReplay, estimateLapSeconds, probKey, realDelayMs, withProbabilities, type ApiObservation,
+} from "@/lib/realReplay";
 import { seasonOf, teamOfDriver } from "@/lib/teams";
 import type { ReplayData } from "@/types";
 
 export default function LivePage({
   searchParams,
 }: {
-  searchParams: Promise<{ race?: string }>;
+  searchParams: Promise<{ race?: string; mode?: string }>;
 }) {
-  // 주소의 ?race=... 값 (없으면 기본 경기)
-  const { race = DEFAULT_RACE } = use(searchParams);
+  // 주소의 ?race=... 값 (없으면 기본 경기), ?mode=live 면 실시간 중계(시뮬레이션)
+  const { race = DEFAULT_RACE, mode } = use(searchParams);
+  const isLive = mode === "live";
 
   const [replay, setReplay] = useState<ReplayData | null>(null);
   const [frameIndex, setFrameIndex] = useState(0);
@@ -40,7 +47,13 @@ export default function LivePage({
   // 실제 경기: 배틀별 확률을 받아 두는 곳 (키: battle_id|prediction_time, 값: 확률 또는 계산 불가 null)
   const [probs, setProbs] = useState<Map<string, number | null>>(() => new Map());
   const requested = useRef(new Set<string>()); // 이미 요청한 키 (중복 요청 방지)
-  const isReal = race !== "2024-bahrain";
+  const isReal = isLive || race !== "2024-bahrain";
+
+  // 실시간 중계 상태
+  const [liveMeta, setLiveMeta] = useState<LiveMeta | null>(null);
+  const [lastUpdate, setLastUpdate] = useState<number | null>(null);
+  const [liveError, setLiveError] = useState<string | null>(null);
+  const [liveRun, setLiveRun] = useState(0); // 다시 시작할 때마다 1씩 늘려 폴링을 새로 시작
 
   // 추월 알림
   const [alertsOn, setAlertsOn] = useState(false);
@@ -49,8 +62,9 @@ export default function LivePage({
     useState<NotificationPermission | "unsupported">("default");
   const sentKeys = useRef(new Set<string>());             // 이미 보낸 알림 (중복 방지)
 
-  // 데이터 불러오기 (처음 한 번)
+  // 데이터 불러오기 (처음 한 번) - 리플레이
   useEffect(() => {
+    if (isLive) return;
     async function load() {
       try {
         const data = await getReplay(race);
@@ -61,7 +75,59 @@ export default function LivePage({
       }
     }
     load();
-  }, [race]);
+  }, [race, isLive]);
+
+  // 실시간 중계: 5초마다 새로 들어온 관측만 받아 쌓고, 랩별 장면을 다시 만든다
+  useEffect(() => {
+    if (!isLive) return;
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let since: string | null = null;
+    let startedAt: string | null = null;
+    let rows: ApiObservation[] = [];
+    let raceName = "";
+
+    async function tick() {
+      try {
+        let res = await getLiveObservations(since);
+        // 누군가 시뮬레이션을 다시 시작했으면 처음부터 다시 받는다
+        if (startedAt !== null && res.started_at !== startedAt) {
+          rows = [];
+          res = await getLiveObservations(null);
+        }
+        if (cancelled) return;
+        startedAt = res.started_at;
+        since = res.sim_time;
+        rows = rows.concat(res.items);
+        if (!raceName) raceName = await raceNameOf(res.race_id);
+        const season = Number(raceName.slice(0, 4)) || new Date(res.sim_time).getUTCFullYear();
+        const data = buildRealReplay(raceName, season, rows);
+        setLiveMeta(res);
+        setReplay(data);
+        setFrameIndex(Math.max(0, data.frames.length - 1)); // 실시간은 항상 마지막 장면
+        setLastUpdate(Date.now());
+        setLiveError(null);
+      } catch (err) {
+        if (!cancelled) setLiveError(err instanceof ApiError ? err.message : "연결 실패");
+      }
+      if (!cancelled) timer = setTimeout(tick, 5000);
+    }
+    tick();
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [isLive, liveRun]);
+
+  // 실시간 시뮬레이션 다시 시작 (시연용)
+  async function restartLive(fromLap: number, liveSpeed: number) {
+    try {
+      await startLive(fromLap, liveSpeed);
+      setLiveRun((n) => n + 1);
+    } catch (err) {
+      setLiveError(err instanceof ApiError ? err.message : "다시 시작하지 못했어요");
+    }
+  }
 
   // 실제 경기: 지금 장면과 다음 3장면의 확률을 미리 요청 (재생이 끊기지 않게)
   useEffect(() => {
@@ -110,7 +176,10 @@ export default function LivePage({
   }, [frameIndex, replay]);
 
   // 받아 온 확률을 채운 장면들 (예시 데이터는 그대로)
-  const view = useMemo(() => (replay ? withProbabilities(replay, probs) : null), [replay, probs]);
+  const view = useMemo(
+    () => (replay ? withProbabilities(replay, probs, isLive) : null),
+    [replay, probs, isLive],
+  );
 
   // 재생: 지금 장면에서 다음 장면까지 기다렸다가 넘긴다
   //  - 실제 경기 속도: 두 장면의 관측 시각 차이만큼 (랩 하나 약 1분 20초)
@@ -128,7 +197,7 @@ export default function LivePage({
 
   // 장면이 바뀔 때마다 알릴 것이 있으면 시스템 알림 보내기
   useEffect(() => {
-    if (frameIndex === 0) sentKeys.current.clear();       // 처음으로 돌아가면 다시 알릴 수 있게
+    if (frameIndex === 0 && !isLive) sentKeys.current.clear(); // 처음으로 돌아가면 다시 알릴 수 있게
     if (!alertsOn || !view) return;
 
     const prev = frameIndex > 0 ? view.frames[frameIndex - 1] : null;
@@ -138,7 +207,7 @@ export default function LivePage({
       sentKeys.current.add(a.key);
       showSystemNotification(a.title, a.body, a.battleId ?? a.key);
     }
-  }, [frameIndex, view, alertsOn, threshold]);
+  }, [frameIndex, view, alertsOn, threshold, isLive]);
 
   // 알림 켜기/끄기 (켤 때 브라우저 권한을 물어봄)
   async function toggleAlerts() {
@@ -172,6 +241,10 @@ export default function LivePage({
         </div>
       </div>
     );
+  }
+
+  if (isLive && view && view.frames.length === 0) {
+    return <p className="state-note">실시간 중계에 연결됐어요. 첫 관측이 들어오기를 기다리는 중...</p>;
   }
 
   if (!view) {
@@ -224,7 +297,20 @@ export default function LivePage({
     YELLOW: "옐로 플래그 구간이라 예측을 잠시 멈췄어요.",
     NO_DATA: "이 구간은 저장된 관측이 없어 예측을 잠시 멈췄어요.",
   };
-  const pauseReason = PAUSE_REASON[state.track_status] ?? null;
+  // 실시간: 2분 넘게 새 관측이 없으면 (중립화 구간 등) 예측을 멈춘 것으로 표시
+  const stale = Boolean(
+    isLive && liveMeta && state.time && !liveMeta.finished &&
+      Date.parse(liveMeta.sim_time) - Date.parse(state.time) > 120_000,
+  );
+  const pauseReason = stale
+    ? "지금은 관측이 들어오지 않아 예측을 잠시 멈췄어요 (세이프티카 등 중립화 구간일 수 있어요)."
+    : PAUSE_REASON[state.track_status] ?? null;
+  // 실시간: 아직 안 달린 랩까지 포함한 전체 랩 수는 서버가 알려 준다
+  const headerState = {
+    ...state,
+    total_laps: isLive && liveMeta ? liveMeta.total_laps : state.total_laps,
+    track_status: stale ? ("NO_DATA" as const) : state.track_status,
+  };
 
   const prevState = frameIndex > 0 ? view.frames[frameIndex - 1] : null;
 
@@ -260,7 +346,9 @@ export default function LivePage({
       <TeamTheme team={leaderTeam} />
       <p className="mode-tag">
         <span className="mode-dot" aria-hidden="true" />
-        {isReal
+        {isLive
+          ? "실시간 중계 (시뮬레이션) · 저장된 실제 경기를 서버 시계에 맞춰 흘려보내요. 데이터 소스만 바꾸면 실제 라이브가 돼요"
+          : isReal
           ? "실제 경기 데이터 · 저장된 관측을 랩마다 재생하고, 추월 확률은 백엔드 모델에서 받아 와요"
           : "예시 리플레이 · 저장된 경기 기록을 실시간처럼 재생해요"}
       </p>
@@ -272,7 +360,7 @@ export default function LivePage({
         onThresholdChange={setThreshold}
       />
       <AlertToast alerts={currentAlerts} onSelect={(id) => setSelectedId(id)} />
-      <LiveHeader liveState={state} />
+      <LiveHeader liveState={headerState} />
       <div className="live-grid">
         <section aria-labelledby="battles-title">
           <h2 id="battles-title" className="section-title">추월 가능성이 높은 배틀</h2>
@@ -302,7 +390,8 @@ export default function LivePage({
                   ))}
               </div>
             </>
-          ) : pendingCount > 0 ? (
+          ) : pendingCount > 0 && (!isLive || top3.length === 0) ? (
+            // 리플레이는 한 장면의 확률을 다 받은 뒤 보여 주고, 실시간은 받은 것부터 바로 보여 준다
             <p className="state-note" role="status">
               이 랩의 추월 확률을 계산하는 중이에요... ({state.battles.length - pendingCount}/{state.battles.length})
             </p>
@@ -327,13 +416,13 @@ export default function LivePage({
           <section aria-labelledby="track-title">
             <h2 id="track-title" className="section-title">트랙</h2>
             <TrackMap
-              key={`${frameIndex}-${playing}-${speed}`}
+              key={isLive ? `live-${state.lap}-${stale}` : `${frameIndex}-${playing}-${speed}`}
               standings={state.standings}
               battleCodes={battleCodes}
               labelCodes={top3[0] ? [top3[0].attacker_code, top3[0].defender_code] : []}
               lapSeconds={lapSeconds}
-              running={playing && frameIndex < view.frames.length - 1}
-              durationMs={delayMs}
+              running={isLive ? !stale && !liveMeta?.finished : playing && frameIndex < view.frames.length - 1}
+              durationMs={isLive ? (lapSeconds * 1000) / (liveMeta?.speed ?? 1) : delayMs}
               season={season}
             />
           </section>
@@ -352,6 +441,9 @@ export default function LivePage({
           </section>
         </div>
       </div>
+      {isLive ? (
+        <LiveBar meta={liveMeta} lastUpdate={lastUpdate} error={liveError} onRestart={restartLive} />
+      ) : (
       <ReplayControls
         playing={playing}
         frameIndex={frameIndex}
@@ -367,6 +459,7 @@ export default function LivePage({
           setFrameIndex(0);
         }}
       />
+      )}
       {selectedId && (
         <BattleDetail
           battleId={selectedId}
@@ -382,6 +475,7 @@ export default function LivePage({
           atEnd={frameIndex === view.frames.length - 1}
           onTogglePlay={() => setPlaying((p) => !p)}
           onClose={() => setSelectedId(null)}
+          live={isLive}
         />
       )}
     </div>
