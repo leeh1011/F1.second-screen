@@ -326,6 +326,28 @@ export default function LivePage({
     setAlertsOn(true); // 권한이 거부돼도 화면 안 알림은 동작
   }
 
+  // 작은 창 전용 주소: 경기 시작 전·불러오는 중에도 작은 창 모양(투명 배경)을 유지한다
+  if (isMiniPage && (missing || loadError || !view || view.frames.length === 0)) {
+    const msg = missing
+      ? "재생할 수 없는 경기예요."
+      : loadError || liveError
+        ? "서버 연결을 다시 시도하는 중..."
+        : view
+          ? "경기 시작을 기다리는 중이에요. 첫 관측이 들어오면 추월 확률이 떠요."
+          : "불러오는 중...";
+    return (
+      <div className="mini-page">
+        <div className={`mini${transparent === "1" ? " mini-transparent" : ""}`}>
+          <div className="mini-head">
+            <span className="live-badge mini-badge">LIVE</span>
+            <span className="mini-race">RaceIQ Overtake</span>
+          </div>
+          <p className="mini-note">{msg}</p>
+        </div>
+      </div>
+    );
+  }
+
   if (missing) {
     return (
       <div className="state-block">

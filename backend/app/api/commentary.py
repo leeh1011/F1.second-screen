@@ -42,7 +42,8 @@ def _num(v):
 
 def build_facts(row, a: str, d: str, probability: float) -> list[str]:
     """특징값 → 해설 근거 문장들 (모두 실제 입력값에서 나온다)"""
-    facts = [f'{a}가 {d} 바로 뒤 {_num(row.gap):.1f}초 (P{int(row.attacker_position)} 추격), '
+    pos = int(row.attacker_position)
+    facts = [f'{a}({pos}위)가 바로 앞 {d}({pos - 1}위)를 {_num(row.gap):.1f}초 차로 추격 중, '
              f'모델의 3랩 내 추월 확률 {round(probability * 100)}%']
     trend = _num(row.gap_trend_last_lap)
     window = _num(row.gap_history_window_seconds)
@@ -85,7 +86,7 @@ def rule_text(facts: list[str], probability: float) -> str:
     return f'{head}. 모델은 3랩 안 추월 가능성을 {level} 보고 있어요.{tail}'
 
 
-def gemini_text(facts: list[str]) -> str | None:
+def gemini_text(facts: list[str], a: str, d: str) -> str | None:
     global _last_call
     key = settings.GEMINI_API_KEY
     if not key:
@@ -97,17 +98,19 @@ def gemini_text(facts: list[str]) -> str | None:
     prompt = (
         'F1 중계를 보는 입문자에게 지금 배틀을 설명하는 한국어 해설 1~2문장을 써 줘.\n'
         '규칙: 아래 사실만 사용하고 없는 내용(DRS 작동, 코너, 무전 등)은 지어내지 마. '
+        f'드라이버는 반드시 {a}, {d} 같은 3글자 코드 그대로 쓰고 이름이나 다른 말로 바꾸지 마. '
         '확률은 "모델 예측"이라고 표현하고 단정하지 마. 60자~110자, 존댓말, 이모지 없이.\n\n'
         '사실:\n- ' + '\n- '.join(facts)
     )
     body = json.dumps({'contents': [{'parts': [{'text': prompt}]}],
-                       'generationConfig': {'temperature': 0.6, 'maxOutputTokens': 200}}).encode()
+                       'generationConfig': {'temperature': 0.6, 'maxOutputTokens': 600}}).encode()
     req = Request(GEMINI_URL.format(model=settings.GEMINI_MODEL, key=key), data=body,
                   headers={'Content-Type': 'application/json'})
     try:
         with urlopen(req, timeout=12) as r:
             data = json.loads(r.read().decode())
-        text = data['candidates'][0]['content']['parts'][0]['text'].strip()
+        parts = data.get('candidates', [{}])[0].get('content', {}).get('parts', [])
+        text = ''.join(p.get('text', '') for p in parts if not p.get('thought')).strip()
         return text or None
     except Exception as exc:  # 제한·네트워크 오류면 규칙 기반으로
         logger.warning('Gemini 해설 실패: %s', str(exc)[:200])
@@ -135,7 +138,7 @@ def commentary(body: CommentaryRequest, request: FastRequest):
     a = body.attacker_code or f'#{int(row.attacker_number)}'
     d = body.defender_code or f'#{int(row.defender_number)}'
     facts = build_facts(row, a, d, probability)
-    text = gemini_text(facts)
+    text = gemini_text(facts, a, d)
     result = {
         'battle_id': body.battle_id,
         'lap': int(row.attacker_lap),
