@@ -4,6 +4,11 @@ on:
   pull_request:
     paths:
       - "frontend-v2/**"
+  # main 에 바로 푸시해도 lint·타입 검사가 돌도록
+  push:
+    branches: [main]
+    paths:
+      - "frontend-v2/**"
 
 jobs:
   check:
