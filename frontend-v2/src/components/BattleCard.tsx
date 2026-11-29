@@ -20,7 +20,7 @@ function BattleCard({
 }: BattleCardProps) {
   const {
     attacker_code, defender_code, attacker_position,
-    gap, attacker_tyre, defender_tyre, probability,
+    gap, attacker_tyre, defender_tyre, probability, pending,
   } = battle;
 
   const defenderPosition = attacker_position - 1;
@@ -86,7 +86,12 @@ function BattleCard({
 
       <div className={`battle-prob${percent === null ? " battle-prob-na" : ""}`}>
         {percent === null ? (
-          pausedLabel ? (
+          pending ? (
+            <>
+              <span className="prob-na prob-paused">계산 중</span>
+              <span className="prob-label">모델 예측을 받아 오는 중</span>
+            </>
+          ) : pausedLabel ? (
             <>
               <span className="prob-na prob-paused">예측 중지</span>
               <span className="prob-label">{pausedLabel}</span>

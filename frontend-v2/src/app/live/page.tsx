@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useEffect, useRef, useState } from "react";
+import { use, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import LiveHeader from "@/components/LiveHeader";
 import BattleCard from "@/components/BattleCard";
@@ -13,7 +13,8 @@ import AlertSettings from "@/components/AlertSettings";
 import AlertToast from "@/components/AlertToast";
 import { computeAlerts } from "@/lib/alerts";
 import { requestNotificationPermission, showSystemNotification } from "@/lib/notify";
-import { getReplay } from "@/lib/api";
+import { ApiError, getReplay, predictBattle } from "@/lib/api";
+import { probKey, withProbabilities } from "@/lib/realReplay";
 import { seasonOf, teamOfDriver } from "@/lib/teams";
 import type { ReplayData } from "@/types";
 
@@ -30,6 +31,13 @@ export default function LivePage({
   const [playing, setPlaying] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [missing, setMissing] = useState(false); // 재생할 수 없는 경기
+  const [loadError, setLoadError] = useState<string | null>(null);    // 실제 경기 데이터를 못 받음
+  const [predictError, setPredictError] = useState<string | null>(null); // 확률 요청 실패
+
+  // 실제 경기: 배틀별 확률을 받아 두는 곳 (키: battle_id|prediction_time, 값: 확률 또는 계산 불가 null)
+  const [probs, setProbs] = useState<Map<string, number | null>>(() => new Map());
+  const requested = useRef(new Set<string>()); // 이미 요청한 키 (중복 요청 방지)
+  const isReal = race !== "2024-bahrain";
 
   // 추월 알림
   const [alertsOn, setAlertsOn] = useState(false);
@@ -41,12 +49,65 @@ export default function LivePage({
   // 데이터 불러오기 (처음 한 번)
   useEffect(() => {
     async function load() {
-      const data = await getReplay(race);
-      if (data) setReplay(data);
-      else setMissing(true);
+      try {
+        const data = await getReplay(race);
+        if (data) setReplay(data);
+        else setMissing(true);
+      } catch (err) {
+        setLoadError(err instanceof ApiError ? err.message : "데이터를 불러오지 못했어요.");
+      }
     }
     load();
   }, [race]);
+
+  // 실제 경기: 지금 장면과 다음 3장면의 확률을 미리 요청 (재생이 끊기지 않게)
+  useEffect(() => {
+    if (!replay) return;
+    const targets = replay.frames
+      .slice(frameIndex, frameIndex + 4)
+      .flatMap((f) => f.battles)
+      .filter((b) => b.pending && !requested.current.has(probKey(b)));
+    if (targets.length === 0) return;
+    targets.forEach((b) => requested.current.add(probKey(b)));
+
+    async function fetchAll() {
+      // 서버 부담을 줄이려고 6개씩 나눠 요청
+      for (let i = 0; i < targets.length; i += 6) {
+        const chunk = targets.slice(i, i + 6);
+        const results = await Promise.all(
+          chunk.map(async (b) => {
+            try {
+              return { key: probKey(b), value: await predictBattle(b), ok: true };
+            } catch (err) {
+              requested.current.delete(probKey(b)); // 실패한 건 다음에 다시 요청
+              const status = err instanceof ApiError ? err.status : 0;
+              setPredictError(
+                status === 503
+                  ? "백엔드 모델이 준비되지 않아 확률을 계산할 수 없어요."
+                  : status === 0
+                    ? "백엔드 서버에 연결하지 못했어요. 잠시 후 다시 시도해요."
+                    : "확률을 받아 오는 중 오류가 났어요.",
+              );
+              return { key: probKey(b), value: null, ok: false };
+            }
+          }),
+        );
+        const ok = results.filter((r) => r.ok);
+        if (ok.length > 0) {
+          setPredictError(null);
+          setProbs((prev) => {
+            const next = new Map(prev);
+            ok.forEach((r) => next.set(r.key, r.value));
+            return next;
+          });
+        }
+      }
+    }
+    fetchAll();
+  }, [frameIndex, replay]);
+
+  // 받아 온 확률을 채운 장면들 (예시 데이터는 그대로)
+  const view = useMemo(() => (replay ? withProbabilities(replay, probs) : null), [replay, probs]);
 
   // 재생 중이면 3초마다 다음 장면으로
   useEffect(() => {
@@ -69,16 +130,16 @@ export default function LivePage({
   // 장면이 바뀔 때마다 알릴 것이 있으면 시스템 알림 보내기
   useEffect(() => {
     if (frameIndex === 0) sentKeys.current.clear();       // 처음으로 돌아가면 다시 알릴 수 있게
-    if (!alertsOn || !replay) return;
+    if (!alertsOn || !view) return;
 
-    const prev = frameIndex > 0 ? replay.frames[frameIndex - 1] : null;
-    const alerts = computeAlerts(prev, replay.frames[frameIndex], threshold);
+    const prev = frameIndex > 0 ? view.frames[frameIndex - 1] : null;
+    const alerts = computeAlerts(prev, view.frames[frameIndex], threshold);
     for (const a of alerts) {
       if (sentKeys.current.has(a.key)) continue;
       sentKeys.current.add(a.key);
       showSystemNotification(a.title, a.body, a.battleId ?? a.key);
     }
-  }, [frameIndex, replay, alertsOn, threshold]);
+  }, [frameIndex, view, alertsOn, threshold]);
 
   // 알림 켜기/끄기 (켤 때 브라우저 권한을 물어봄)
   async function toggleAlerts() {
@@ -100,15 +161,35 @@ export default function LivePage({
     );
   }
 
-  if (!replay) {
-    return <p className="state-note">불러오는 중...</p>;
+  if (loadError) {
+    return (
+      <div className="state-block">
+        <p className="state-note">실제 경기 데이터를 불러오지 못했어요. ({loadError})</p>
+        <div className="hero-actions">
+          <button type="button" className="btn btn-primary" onClick={() => window.location.reload()}>
+            다시 시도
+          </button>
+          <Link href="/live?race=2024-bahrain" className="btn btn-quiet">예시 리플레이 보기</Link>
+        </div>
+      </div>
+    );
   }
 
-  const state = replay.frames[frameIndex];
+  if (!view) {
+    return (
+      <p className="state-note">
+        {isReal
+          ? "실제 경기 데이터를 불러오는 중... 서버가 잠들어 있었다면 최대 1분 정도 걸려요."
+          : "불러오는 중..."}
+      </p>
+    );
+  }
+
+  const state = view.frames[frameIndex];
 
   // 지금 장면까지, 선택된 배틀의 랩별 확률·간격 기록 (아직 재생되지 않은 장면은 제외)
   const history = selectedId
-    ? replay.frames.slice(0, frameIndex + 1).flatMap((frame) =>
+    ? view.frames.slice(0, frameIndex + 1).flatMap((frame) =>
         frame.battles
           .filter((b) => b.battle_id === selectedId)
           .map((b) => ({
@@ -124,7 +205,7 @@ export default function LivePage({
 
   // 선택된 배틀이 처음 나온 기록 (끝난 뒤에도 누가 누구를 쫓았는지 알기 위해)
   const selectedOrigin = selectedId
-    ? replay.frames.flatMap((f) => f.battles).find((b) => b.battle_id === selectedId)
+    ? view.frames.flatMap((f) => f.battles).find((b) => b.battle_id === selectedId)
     : undefined;
 
   // 배틀이 끝났다면 그 결과 이벤트 (예: "HAM → RUS 추월 성공")
@@ -142,10 +223,11 @@ export default function LivePage({
     SC: "세이프티카 상황이라 예측을 잠시 멈췄어요.",
     VSC: "가상 세이프티카 상황이라 예측을 잠시 멈췄어요.",
     YELLOW: "옐로 플래그 구간이라 예측을 잠시 멈췄어요.",
+    NO_DATA: "이 구간은 저장된 관측이 없어 예측을 잠시 멈췄어요.",
   };
   const pauseReason = PAUSE_REASON[state.track_status] ?? null;
 
-  const prevState = frameIndex > 0 ? replay.frames[frameIndex - 1] : null;
+  const prevState = frameIndex > 0 ? view.frames[frameIndex - 1] : null;
 
   // 이전 장면에서 같은 배틀의 확률 찾기 (없으면 null)
   function prevProbability(battleId: string): number | null {
@@ -156,6 +238,9 @@ export default function LivePage({
   // 지금 장면에서 새로 생긴 알림 (화면 안 알림용)
   const currentAlerts = alertsOn ? computeAlerts(prevState, state, threshold) : [];
 
+  // 실제 경기: 이 장면의 확률을 아직 다 받지 못했으면 순위를 매기지 않고 기다린다
+  const pendingCount = state.battles.filter((b) => b.pending).length;
+
   const top3 = state.battles
     .filter((b) => b.probability !== null)
     .sort((a, b) => (b.probability ?? 0) - (a.probability ?? 0))
@@ -164,14 +249,17 @@ export default function LivePage({
 
   // 선두 팀 색이 화면 전체의 테마가 된다
   const season = seasonOf(state.race_name);
-  const leaderTeam = teamOfDriver(state.standings[0]?.code ?? "", season);
+  const leaderCode = state.standings[0]?.position === 1 ? state.standings[0].code : "";
+  const leaderTeam = teamOfDriver(leaderCode, season);
 
   return (
     <div className="live">
       <TeamTheme team={leaderTeam} />
       <p className="mode-tag">
         <span className="mode-dot" aria-hidden="true" />
-        리플레이 · 저장된 경기 기록을 실시간처럼 재생해요
+        {isReal
+          ? "실제 경기 데이터 · 저장된 관측을 랩마다 재생하고, 추월 확률은 백엔드 모델에서 받아 와요"
+          : "예시 리플레이 · 저장된 경기 기록을 실시간처럼 재생해요"}
       </p>
       <AlertSettings
         enabled={alertsOn}
@@ -185,6 +273,9 @@ export default function LivePage({
       <div className="live-grid">
         <section aria-labelledby="battles-title">
           <h2 id="battles-title" className="section-title">추월 가능성이 높은 배틀</h2>
+          {predictError && (
+            <p className="pause-banner" role="alert">{predictError}</p>
+          )}
           <p className="section-note">
             채워진 점이 추격차, 빈 점이 앞차예요. 색은 각 드라이버의 팀 색입니다.
           </p>
@@ -208,6 +299,10 @@ export default function LivePage({
                   ))}
               </div>
             </>
+          ) : pendingCount > 0 ? (
+            <p className="state-note" role="status">
+              이 랩의 추월 확률을 계산하는 중이에요... ({state.battles.length - pendingCount}/{state.battles.length})
+            </p>
           ) : top3.length === 0 ? (
             <p className="state-note">지금은 예측할 수 있는 배틀이 없어요.</p>
           ) : (
@@ -228,6 +323,11 @@ export default function LivePage({
         <div className="live-side">
           <section aria-labelledby="standings-title">
             <h2 id="standings-title" className="section-title">순위</h2>
+            {isReal && (
+              <p className="section-note">
+                실제 데이터는 앞뒤 차와 가까이 붙은 차만 관측돼서 일부 순위가 비어 있을 수 있어요.
+              </p>
+            )}
             <StandingsTable standings={state.standings} battleCodes={battleCodes} season={season} />
           </section>
           <section aria-labelledby="events-title">
@@ -239,7 +339,7 @@ export default function LivePage({
       <ReplayControls
         playing={playing}
         frameIndex={frameIndex}
-        totalFrames={replay.frames.length}
+        totalFrames={view.frames.length}
         onTogglePlay={() => setPlaying((p) => !p)}
         onReset={() => {
           setPlaying(false);
@@ -258,7 +358,7 @@ export default function LivePage({
           history={history}
           lap={state.lap}
           playing={playing}
-          atEnd={frameIndex === replay.frames.length - 1}
+          atEnd={frameIndex === view.frames.length - 1}
           onTogglePlay={() => setPlaying((p) => !p)}
           onClose={() => setSelectedId(null)}
         />

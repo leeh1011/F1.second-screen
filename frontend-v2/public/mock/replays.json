@@ -2,22 +2,35 @@
   {
     "id": "2024-bahrain",
     "race_name": "2024 바레인 GP",
-    "laps": "22~27랩",
-    "summary": "HAM이 RUS를 3랩 동안 추격해 25랩에 추월, 이후 세이프티카",
-    "available": true
+    "laps": "22~27랩 · 예시",
+    "summary": "예시 데이터 · HAM이 RUS를 3랩 동안 추격해 25랩에 추월, 이후 세이프티카",
+    "available": true,
+    "source": "mock"
   },
   {
-    "id": "2024-saudi",
-    "race_name": "2024 사우디아라비아 GP",
-    "laps": "-",
-    "summary": "백엔드 연동 후 제공 예정",
-    "available": false
+    "id": "11404",
+    "race_name": "2026 멕시코시티 GP",
+    "laps": "71랩 · 실제 데이터",
+    "summary": "실제 경기 관측 + 백엔드 XGBoost 모델 예측 · 모델 평가(테스트) 경기",
+    "available": false,
+    "source": "api"
   },
   {
-    "id": "2024-australia",
-    "race_name": "2024 호주 GP",
-    "laps": "-",
-    "summary": "백엔드 연동 후 제공 예정",
-    "available": false
+    "id": "11396",
+    "race_name": "2026 미국 GP (오스틴)",
+    "laps": "56랩 · 실제 데이터",
+    "summary": "실제 경기 관측 + 백엔드 모델 예측",
+    "available": false,
+    "source": "api",
+    "note": "모델 보정에 쓴 경기라 성능 평가용으로 보면 안 돼요"
+  },
+  {
+    "id": "11388",
+    "race_name": "2026 싱가포르 GP",
+    "laps": "62랩 · 실제 데이터",
+    "summary": "실제 경기 관측 + 백엔드 모델 예측",
+    "available": false,
+    "source": "api",
+    "note": "모델 보정에 쓴 경기라 성능 평가용으로 보면 안 돼요"
   }
 ]

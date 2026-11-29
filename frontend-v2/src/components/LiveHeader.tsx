@@ -9,6 +9,7 @@ const STATUS_LABEL: Record<LiveState["track_status"], string> = {
   YELLOW: "옐로 플래그",
   SC: "세이프티카",
   VSC: "가상 세이프티카",
+  NO_DATA: "관측 없음",
 };
 
 function LiveHeader({ liveState }: LiveHeaderProps) {
@@ -16,7 +17,8 @@ function LiveHeader({ liveState }: LiveHeaderProps) {
   const progress = Math.min(100, Math.round((lap / total_laps) * 100));
 
   // 선두 드라이버 태그: 색은 페이지 테마(=선두 팀 색)를 그대로 따라간다
-  const leader = standings[0]?.code;
+  // 실제 데이터는 선두가 관측되지 않을 수 있어 P1 일 때만 보여 준다
+  const leader = standings[0]?.position === 1 ? standings[0].code : undefined;
 
   return (
     <div className="race-strip">
