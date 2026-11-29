@@ -80,8 +80,13 @@ class OpenF1Source:
 
     def _get(self, endpoint: str, query: str) -> list:
         req = Request(f"{BASE_URL}/{endpoint}?{query}", headers=self._auth())
-        with urlopen(req, timeout=30) as r:
-            data = json.loads(r.read().decode())
+        try:
+            with urlopen(req, timeout=30) as r:
+                data = json.loads(r.read().decode())
+        except HTTPError as exc:
+            if exc.code == 404:
+                return []  # OpenF1 은 결과가 없으면 404 를 준다 (경기 시작 전, 새 데이터 없음)
+            raise
         if not isinstance(data, list):
             raise ValueError(f"{endpoint}: 예상과 다른 응답 {str(data)[:200]}")
         return data
