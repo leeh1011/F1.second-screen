@@ -1,0 +1,1525 @@
+{
+  "status": "complete",
+  "year_decay": 0.8,
+  "weighting": "Training estimator only; mean-one row weights. Calibration and evaluation unweighted.",
+  "year_weights": [
+    {
+      "year": 2024,
+      "rows": 155981,
+      "weight": 0.8316941450615971
+    },
+    {
+      "year": 2025,
+      "rows": 159500,
+      "weight": 1.0396176813269962
+    },
+    {
+      "year": 2026,
+      "rows": 66551,
+      "weight": 1.2995221016587453
+    }
+  ],
+  "plan": [
+    {
+      "session_key": 9472,
+      "year": 2024,
+      "date_start": "2024-03-02T15:00:00+00:00",
+      "date_end": "2024-03-02T17:00:00+00:00",
+      "country_name": "Bahrain",
+      "circuit_short_name": "Sakhir",
+      "round": 1,
+      "role": "train"
+    },
+    {
+      "session_key": 9480,
+      "year": 2024,
+      "date_start": "2024-03-09T17:00:00+00:00",
+      "date_end": "2024-03-09T19:00:00+00:00",
+      "country_name": "Saudi Arabia",
+      "circuit_short_name": "Jeddah",
+      "round": 2,
+      "role": "train"
+    },
+    {
+      "session_key": 9488,
+      "year": 2024,
+      "date_start": "2024-03-24T04:00:00+00:00",
+      "date_end": "2024-03-24T06:00:00+00:00",
+      "country_name": "Australia",
+      "circuit_short_name": "Melbourne",
+      "round": 3,
+      "role": "train"
+    },
+    {
+      "session_key": 9496,
+      "year": 2024,
+      "date_start": "2024-04-07T05:00:00+00:00",
+      "date_end": "2024-04-07T07:00:00+00:00",
+      "country_name": "Japan",
+      "circuit_short_name": "Suzuka",
+      "round": 4,
+      "role": "train"
+    },
+    {
+      "session_key": 9673,
+      "year": 2024,
+      "date_start": "2024-04-21T07:00:00+00:00",
+      "date_end": "2024-04-21T09:00:00+00:00",
+      "country_name": "China",
+      "circuit_short_name": "Shanghai",
+      "round": 5,
+      "role": "train"
+    },
+    {
+      "session_key": 9507,
+      "year": 2024,
+      "date_start": "2024-05-05T20:00:00+00:00",
+      "date_end": "2024-05-05T22:00:00+00:00",
+      "country_name": "United States",
+      "circuit_short_name": "Miami",
+      "round": 6,
+      "role": "train"
+    },
+    {
+      "session_key": 9515,
+      "year": 2024,
+      "date_start": "2024-05-19T13:00:00+00:00",
+      "date_end": "2024-05-19T15:00:00+00:00",
+      "country_name": "Italy",
+      "circuit_short_name": "Imola",
+      "round": 7,
+      "role": "train"
+    },
+    {
+      "session_key": 9523,
+      "year": 2024,
+      "date_start": "2024-05-26T13:00:00+00:00",
+      "date_end": "2024-05-26T15:00:00+00:00",
+      "country_name": "Monaco",
+      "circuit_short_name": "Monte Carlo",
+      "round": 8,
+      "role": "train"
+    },
+    {
+      "session_key": 9531,
+      "year": 2024,
+      "date_start": "2024-06-09T18:00:00+00:00",
+      "date_end": "2024-06-09T20:00:00+00:00",
+      "country_name": "Canada",
+      "circuit_short_name": "Montreal",
+      "round": 9,
+      "role": "train"
+    },
+    {
+      "session_key": 9539,
+      "year": 2024,
+      "date_start": "2024-06-23T13:00:00+00:00",
+      "date_end": "2024-06-23T15:00:00+00:00",
+      "country_name": "Spain",
+      "circuit_short_name": "Catalunya",
+      "round": 10,
+      "role": "train"
+    },
+    {
+      "session_key": 9550,
+      "year": 2024,
+      "date_start": "2024-06-30T13:00:00+00:00",
+      "date_end": "2024-06-30T15:00:00+00:00",
+      "country_name": "Austria",
+      "circuit_short_name": "Spielberg",
+      "round": 11,
+      "role": "train"
+    },
+    {
+      "session_key": 9558,
+      "year": 2024,
+      "date_start": "2024-07-07T14:00:00+00:00",
+      "date_end": "2024-07-07T16:00:00+00:00",
+      "country_name": "United Kingdom",
+      "circuit_short_name": "Silverstone",
+      "round": 12,
+      "role": "train"
+    },
+    {
+      "session_key": 9566,
+      "year": 2024,
+      "date_start": "2024-07-21T13:00:00+00:00",
+      "date_end": "2024-07-21T15:00:00+00:00",
+      "country_name": "Hungary",
+      "circuit_short_name": "Hungaroring",
+      "round": 13,
+      "role": "train"
+    },
+    {
+      "session_key": 9574,
+      "year": 2024,
+      "date_start": "2024-07-28T13:00:00+00:00",
+      "date_end": "2024-07-28T15:00:00+00:00",
+      "country_name": "Belgium",
+      "circuit_short_name": "Spa-Francorchamps",
+      "round": 14,
+      "role": "train"
+    },
+    {
+      "session_key": 9582,
+      "year": 2024,
+      "date_start": "2024-08-25T13:00:00+00:00",
+      "date_end": "2024-08-25T15:00:00+00:00",
+      "country_name": "Netherlands",
+      "circuit_short_name": "Zandvoort",
+      "round": 15,
+      "role": "train"
+    },
+    {
+      "session_key": 9590,
+      "year": 2024,
+      "date_start": "2024-09-01T13:00:00+00:00",
+      "date_end": "2024-09-01T15:00:00+00:00",
+      "country_name": "Italy",
+      "circuit_short_name": "Monza",
+      "round": 16,
+      "role": "train"
+    },
+    {
+      "session_key": 9598,
+      "year": 2024,
+      "date_start": "2024-09-15T11:00:00+00:00",
+      "date_end": "2024-09-15T13:00:00+00:00",
+      "country_name": "Azerbaijan",
+      "circuit_short_name": "Baku",
+      "round": 17,
+      "role": "train"
+    },
+    {
+      "session_key": 9606,
+      "year": 2024,
+      "date_start": "2024-09-22T12:00:00+00:00",
+      "date_end": "2024-09-22T14:00:00+00:00",
+      "country_name": "Singapore",
+      "circuit_short_name": "Singapore",
+      "round": 18,
+      "role": "train"
+    },
+    {
+      "session_key": 9617,
+      "year": 2024,
+      "date_start": "2024-10-20T19:00:00+00:00",
+      "date_end": "2024-10-20T21:00:00+00:00",
+      "country_name": "United States",
+      "circuit_short_name": "Austin",
+      "round": 19,
+      "role": "train"
+    },
+    {
+      "session_key": 9625,
+      "year": 2024,
+      "date_start": "2024-10-27T20:00:00+00:00",
+      "date_end": "2024-10-27T22:00:00+00:00",
+      "country_name": "Mexico",
+      "circuit_short_name": "Mexico City",
+      "round": 20,
+      "role": "train"
+    },
+    {
+      "session_key": 9636,
+      "year": 2024,
+      "date_start": "2024-11-03T15:30:00+00:00",
+      "date_end": "2024-11-03T17:30:00+00:00",
+      "country_name": "Brazil",
+      "circuit_short_name": "Interlagos",
+      "round": 21,
+      "role": "train"
+    },
+    {
+      "session_key": 9644,
+      "year": 2024,
+      "date_start": "2024-11-24T06:00:00+00:00",
+      "date_end": "2024-11-24T07:59:59+00:00",
+      "country_name": "United States",
+      "circuit_short_name": "Las Vegas",
+      "round": 22,
+      "role": "train"
+    },
+    {
+      "session_key": 9655,
+      "year": 2024,
+      "date_start": "2024-12-01T16:00:00+00:00",
+      "date_end": "2024-12-01T18:00:00+00:00",
+      "country_name": "Qatar",
+      "circuit_short_name": "Lusail",
+      "round": 23,
+      "role": "train"
+    },
+    {
+      "session_key": 9662,
+      "year": 2024,
+      "date_start": "2024-12-08T13:00:00+00:00",
+      "date_end": "2024-12-08T15:00:00+00:00",
+      "country_name": "United Arab Emirates",
+      "circuit_short_name": "Yas Marina Circuit",
+      "round": 24,
+      "role": "train"
+    },
+    {
+      "session_key": 9693,
+      "year": 2025,
+      "date_start": "2025-03-16T04:00:00+00:00",
+      "date_end": "2025-03-16T06:00:00+00:00",
+      "country_name": "Australia",
+      "circuit_short_name": "Melbourne",
+      "round": 25,
+      "role": "train"
+    },
+    {
+      "session_key": 9998,
+      "year": 2025,
+      "date_start": "2025-03-23T07:00:00+00:00",
+      "date_end": "2025-03-23T09:00:00+00:00",
+      "country_name": "China",
+      "circuit_short_name": "Shanghai",
+      "round": 26,
+      "role": "train"
+    },
+    {
+      "session_key": 10006,
+      "year": 2025,
+      "date_start": "2025-04-06T05:00:00+00:00",
+      "date_end": "2025-04-06T07:00:00+00:00",
+      "country_name": "Japan",
+      "circuit_short_name": "Suzuka",
+      "round": 27,
+      "role": "train"
+    },
+    {
+      "session_key": 10014,
+      "year": 2025,
+      "date_start": "2025-04-13T15:00:00+00:00",
+      "date_end": "2025-04-13T17:00:00+00:00",
+      "country_name": "Bahrain",
+      "circuit_short_name": "Sakhir",
+      "round": 28,
+      "role": "train"
+    },
+    {
+      "session_key": 10022,
+      "year": 2025,
+      "date_start": "2025-04-20T17:00:00+00:00",
+      "date_end": "2025-04-20T19:00:00+00:00",
+      "country_name": "Saudi Arabia",
+      "circuit_short_name": "Jeddah",
+      "round": 29,
+      "role": "train"
+    },
+    {
+      "session_key": 10033,
+      "year": 2025,
+      "date_start": "2025-05-04T20:00:00+00:00",
+      "date_end": "2025-05-04T22:00:00+00:00",
+      "country_name": "United States",
+      "circuit_short_name": "Miami",
+      "round": 30,
+      "role": "train"
+    },
+    {
+      "session_key": 9987,
+      "year": 2025,
+      "date_start": "2025-05-18T13:00:00+00:00",
+      "date_end": "2025-05-18T15:00:00+00:00",
+      "country_name": "Italy",
+      "circuit_short_name": "Imola",
+      "round": 31,
+      "role": "train"
+    },
+    {
+      "session_key": 9979,
+      "year": 2025,
+      "date_start": "2025-05-25T13:00:00+00:00",
+      "date_end": "2025-05-25T15:00:00+00:00",
+      "country_name": "Monaco",
+      "circuit_short_name": "Monte Carlo",
+      "round": 32,
+      "role": "train"
+    },
+    {
+      "session_key": 9971,
+      "year": 2025,
+      "date_start": "2025-06-01T13:00:00+00:00",
+      "date_end": "2025-06-01T15:00:00+00:00",
+      "country_name": "Spain",
+      "circuit_short_name": "Catalunya",
+      "round": 33,
+      "role": "train"
+    },
+    {
+      "session_key": 9963,
+      "year": 2025,
+      "date_start": "2025-06-15T18:00:00+00:00",
+      "date_end": "2025-06-15T20:00:00+00:00",
+      "country_name": "Canada",
+      "circuit_short_name": "Montreal",
+      "round": 34,
+      "role": "train"
+    },
+    {
+      "session_key": 9955,
+      "year": 2025,
+      "date_start": "2025-06-29T13:00:00+00:00",
+      "date_end": "2025-06-29T15:00:00+00:00",
+      "country_name": "Austria",
+      "circuit_short_name": "Spielberg",
+      "round": 35,
+      "role": "train"
+    },
+    {
+      "session_key": 9947,
+      "year": 2025,
+      "date_start": "2025-07-06T14:00:00+00:00",
+      "date_end": "2025-07-06T16:00:00+00:00",
+      "country_name": "United Kingdom",
+      "circuit_short_name": "Silverstone",
+      "round": 36,
+      "role": "train"
+    },
+    {
+      "session_key": 9939,
+      "year": 2025,
+      "date_start": "2025-07-27T13:00:00+00:00",
+      "date_end": "2025-07-27T15:00:00+00:00",
+      "country_name": "Belgium",
+      "circuit_short_name": "Spa-Francorchamps",
+      "round": 37,
+      "role": "train"
+    },
+    {
+      "session_key": 9928,
+      "year": 2025,
+      "date_start": "2025-08-03T13:00:00+00:00",
+      "date_end": "2025-08-03T15:00:00+00:00",
+      "country_name": "Hungary",
+      "circuit_short_name": "Hungaroring",
+      "round": 38,
+      "role": "train"
+    },
+    {
+      "session_key": 9920,
+      "year": 2025,
+      "date_start": "2025-08-31T13:00:00+00:00",
+      "date_end": "2025-08-31T15:00:00+00:00",
+      "country_name": "Netherlands",
+      "circuit_short_name": "Zandvoort",
+      "round": 39,
+      "role": "train"
+    },
+    {
+      "session_key": 9912,
+      "year": 2025,
+      "date_start": "2025-09-07T13:00:00+00:00",
+      "date_end": "2025-09-07T15:00:00+00:00",
+      "country_name": "Italy",
+      "circuit_short_name": "Monza",
+      "round": 40,
+      "role": "train"
+    },
+    {
+      "session_key": 9904,
+      "year": 2025,
+      "date_start": "2025-09-21T11:00:00+00:00",
+      "date_end": "2025-09-21T13:00:00+00:00",
+      "country_name": "Azerbaijan",
+      "circuit_short_name": "Baku",
+      "round": 41,
+      "role": "train"
+    },
+    {
+      "session_key": 9896,
+      "year": 2025,
+      "date_start": "2025-10-05T12:00:00+00:00",
+      "date_end": "2025-10-05T14:00:00+00:00",
+      "country_name": "Singapore",
+      "circuit_short_name": "Singapore",
+      "round": 42,
+      "role": "train"
+    },
+    {
+      "session_key": 9888,
+      "year": 2025,
+      "date_start": "2025-10-19T19:00:00+00:00",
+      "date_end": "2025-10-19T21:00:00+00:00",
+      "country_name": "United States",
+      "circuit_short_name": "Austin",
+      "round": 43,
+      "role": "train"
+    },
+    {
+      "session_key": 9877,
+      "year": 2025,
+      "date_start": "2025-10-26T20:00:00+00:00",
+      "date_end": "2025-10-26T22:00:00+00:00",
+      "country_name": "Mexico",
+      "circuit_short_name": "Mexico City",
+      "round": 44,
+      "role": "train"
+    },
+    {
+      "session_key": 9869,
+      "year": 2025,
+      "date_start": "2025-11-09T17:00:00+00:00",
+      "date_end": "2025-11-09T19:00:00+00:00",
+      "country_name": "Brazil",
+      "circuit_short_name": "Interlagos",
+      "round": 45,
+      "role": "train"
+    },
+    {
+      "session_key": 9858,
+      "year": 2025,
+      "date_start": "2025-11-23T04:00:00+00:00",
+      "date_end": "2025-11-23T06:00:00+00:00",
+      "country_name": "United States",
+      "circuit_short_name": "Las Vegas",
+      "round": 46,
+      "role": "train"
+    },
+    {
+      "session_key": 9850,
+      "year": 2025,
+      "date_start": "2025-11-30T16:00:00+00:00",
+      "date_end": "2025-11-30T18:00:00+00:00",
+      "country_name": "Qatar",
+      "circuit_short_name": "Lusail",
+      "round": 47,
+      "role": "train"
+    },
+    {
+      "session_key": 9839,
+      "year": 2025,
+      "date_start": "2025-12-07T13:00:00+00:00",
+      "date_end": "2025-12-07T15:00:00+00:00",
+      "country_name": "United Arab Emirates",
+      "circuit_short_name": "Yas Marina Circuit",
+      "round": 48,
+      "role": "train"
+    },
+    {
+      "session_key": 11234,
+      "year": 2026,
+      "date_start": "2026-03-08T04:00:00+00:00",
+      "date_end": "2026-03-08T06:00:00+00:00",
+      "country_name": "Australia",
+      "circuit_short_name": "Melbourne",
+      "round": 49,
+      "role": "train"
+    },
+    {
+      "session_key": 11245,
+      "year": 2026,
+      "date_start": "2026-03-15T07:00:00+00:00",
+      "date_end": "2026-03-15T09:00:00+00:00",
+      "country_name": "China",
+      "circuit_short_name": "Shanghai",
+      "round": 50,
+      "role": "train"
+    },
+    {
+      "session_key": 11253,
+      "year": 2026,
+      "date_start": "2026-03-29T05:00:00+00:00",
+      "date_end": "2026-03-29T07:00:00+00:00",
+      "country_name": "Japan",
+      "circuit_short_name": "Suzuka",
+      "round": 51,
+      "role": "train"
+    },
+    {
+      "session_key": 11280,
+      "year": 2026,
+      "date_start": "2026-05-03T17:00:00+00:00",
+      "date_end": "2026-05-03T19:00:00+00:00",
+      "country_name": "United States",
+      "circuit_short_name": "Miami",
+      "round": 52,
+      "role": "train"
+    },
+    {
+      "session_key": 11291,
+      "year": 2026,
+      "date_start": "2026-05-24T20:00:00+00:00",
+      "date_end": "2026-05-24T22:00:00+00:00",
+      "country_name": "Canada",
+      "circuit_short_name": "Montreal",
+      "round": 53,
+      "role": "train"
+    },
+    {
+      "session_key": 11299,
+      "year": 2026,
+      "date_start": "2026-06-07T13:00:00+00:00",
+      "date_end": "2026-06-07T15:00:00+00:00",
+      "country_name": "Monaco",
+      "circuit_short_name": "Monte Carlo",
+      "round": 54,
+      "role": "train"
+    },
+    {
+      "session_key": 11307,
+      "year": 2026,
+      "date_start": "2026-06-14T13:00:00+00:00",
+      "date_end": "2026-06-14T15:00:00+00:00",
+      "country_name": "Spain",
+      "circuit_short_name": "Catalunya",
+      "round": 55,
+      "role": "train"
+    },
+    {
+      "session_key": 11315,
+      "year": 2026,
+      "date_start": "2026-06-28T13:00:00+00:00",
+      "date_end": "2026-06-28T15:00:00+00:00",
+      "country_name": "Austria",
+      "circuit_short_name": "Spielberg",
+      "round": 56,
+      "role": "train"
+    },
+    {
+      "session_key": 11326,
+      "year": 2026,
+      "date_start": "2026-07-05T14:00:00+00:00",
+      "date_end": "2026-07-05T16:00:00+00:00",
+      "country_name": "United Kingdom",
+      "circuit_short_name": "Silverstone",
+      "round": 57,
+      "role": "train"
+    },
+    {
+      "session_key": 11334,
+      "year": 2026,
+      "date_start": "2026-07-19T13:00:00+00:00",
+      "date_end": "2026-07-19T15:00:00+00:00",
+      "country_name": "Belgium",
+      "circuit_short_name": "Spa-Francorchamps",
+      "round": 58,
+      "role": "train"
+    },
+    {
+      "session_key": 11342,
+      "year": 2026,
+      "date_start": "2026-07-26T13:00:00+00:00",
+      "date_end": "2026-07-26T15:00:00+00:00",
+      "country_name": "Hungary",
+      "circuit_short_name": "Hungaroring",
+      "round": 59,
+      "role": "train"
+    },
+    {
+      "session_key": 11353,
+      "year": 2026,
+      "date_start": "2026-08-23T13:00:00+00:00",
+      "date_end": "2026-08-23T15:00:00+00:00",
+      "country_name": "Netherlands",
+      "circuit_short_name": "Zandvoort",
+      "round": 60,
+      "role": "train"
+    },
+    {
+      "session_key": 11361,
+      "year": 2026,
+      "date_start": "2026-09-06T13:00:00+00:00",
+      "date_end": "2026-09-06T15:00:00+00:00",
+      "country_name": "Italy",
+      "circuit_short_name": "Monza",
+      "round": 61,
+      "role": "train"
+    },
+    {
+      "session_key": 11369,
+      "year": 2026,
+      "date_start": "2026-09-13T13:00:00+00:00",
+      "date_end": "2026-09-13T15:00:00+00:00",
+      "country_name": "Spain",
+      "circuit_short_name": "Madring",
+      "round": 62,
+      "role": "calibration"
+    },
+    {
+      "session_key": 11377,
+      "year": 2026,
+      "date_start": "2026-09-26T11:00:00+00:00",
+      "date_end": "2026-09-26T13:00:00+00:00",
+      "country_name": "Azerbaijan",
+      "circuit_short_name": "Baku",
+      "round": 63,
+      "role": "calibration"
+    },
+    {
+      "session_key": 11731,
+      "year": 2026,
+      "date_start": "2026-10-04T07:00:00+00:00",
+      "date_end": "2026-10-04T09:00:00+00:00",
+      "country_name": "Bahrain",
+      "circuit_short_name": "Kuala Lumpur",
+      "round": 64,
+      "role": "calibration"
+    },
+    {
+      "session_key": 11388,
+      "year": 2026,
+      "date_start": "2026-10-11T12:00:00+00:00",
+      "date_end": "2026-10-11T14:00:00+00:00",
+      "country_name": "Singapore",
+      "circuit_short_name": "Singapore",
+      "round": 65,
+      "role": "calibration"
+    },
+    {
+      "session_key": 11396,
+      "year": 2026,
+      "date_start": "2026-10-25T20:00:00+00:00",
+      "date_end": "2026-10-25T22:00:00+00:00",
+      "country_name": "United States",
+      "circuit_short_name": "Austin",
+      "round": 66,
+      "role": "calibration"
+    },
+    {
+      "session_key": 11404,
+      "year": 2026,
+      "date_start": "2026-11-01T20:00:00+00:00",
+      "date_end": "2026-11-01T22:00:00+00:00",
+      "country_name": "Mexico",
+      "circuit_short_name": "Mexico City",
+      "round": 67,
+      "role": "test"
+    }
+  ],
+  "features": [
+    "gap",
+    "attacker_position",
+    "defender_position",
+    "attacker_lap",
+    "defender_lap",
+    "seconds_since_lap_start",
+    "attacker_tyre_age",
+    "defender_tyre_age",
+    "tyre_age_diff",
+    "attacker_recent_pace",
+    "defender_recent_pace",
+    "recent_race_pace_diff",
+    "attacker_pace_lap_count",
+    "defender_pace_lap_count",
+    "battle_age_seconds",
+    "time_within_1_sec",
+    "gap_mean_last_lap",
+    "gap_trend_last_lap",
+    "gap_1_lap_ago",
+    "gap_history_complete",
+    "gap_history_window_seconds",
+    "defender_gap_ahead",
+    "defender_in_train",
+    "defender_is_leader",
+    "attacker_compound",
+    "defender_compound"
+  ],
+  "sources": [
+    {
+      "session_key": 9472,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\9472\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "069d68a89062dcf633f4cce4a5e6fe019641ce0c3d774f91fd8d8c142ecbde03",
+      "total_rows": 13268,
+      "known_rows": 6338,
+      "positive_rows": 790
+    },
+    {
+      "session_key": 9480,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\9480\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "f2a43adc705301873934f363096e6962990bad6d749702faaba2d89fb87d7668",
+      "total_rows": 12578,
+      "known_rows": 8329,
+      "positive_rows": 859
+    },
+    {
+      "session_key": 9488,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\9488\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "3d8f3dd1080b5b84e1113947c9ae9d9732c4bf07dc42e1fcc0410c6605c70a8a",
+      "total_rows": 9110,
+      "known_rows": 4134,
+      "positive_rows": 232
+    },
+    {
+      "session_key": 9496,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\9496\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "cc16398766b476be1b6d90006ee219013e9d0909b46d3bc7bc1354e35a55faf3",
+      "total_rows": 9749,
+      "known_rows": 5098,
+      "positive_rows": 956
+    },
+    {
+      "session_key": 9673,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\9673\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "93f82a5619cb47b85bec07507a7e001863b68369762e5b1ef23be66c0b86d497",
+      "total_rows": 12962,
+      "known_rows": 5221,
+      "positive_rows": 391
+    },
+    {
+      "session_key": 9507,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\9507\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "91994a1ec8319d8c3e19f39f480082d9499a2a55c80a64b04ceb4b0eed6ad1c1",
+      "total_rows": 18115,
+      "known_rows": 10408,
+      "positive_rows": 654
+    },
+    {
+      "session_key": 9515,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\9515\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "dc75b6fabf7273fca7f79f12ab4693e199675c9e52a009b986f8f53baa9e271f",
+      "total_rows": 10979,
+      "known_rows": 6136,
+      "positive_rows": 214
+    },
+    {
+      "session_key": 9523,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\9523\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "39ad92193dfca6640eeddc3158b290b1a7e2a2827dc6e88a419e1a35b6909491",
+      "total_rows": 14801,
+      "known_rows": 11433,
+      "positive_rows": 0
+    },
+    {
+      "session_key": 9531,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\9531\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "83df682107db206887e873d6d5005da92b646f939a63bed4468e804831c01b38",
+      "total_rows": 14912,
+      "known_rows": 6349,
+      "positive_rows": 489
+    },
+    {
+      "session_key": 9539,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\9539\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "8d29e4fcc63755451683a50fa201a4650f0c8fa5bdafcd240fdaa1aa26325e6e",
+      "total_rows": 11365,
+      "known_rows": 6004,
+      "positive_rows": 836
+    },
+    {
+      "session_key": 9550,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\9550\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "35282e497d248fd5ee73087c4d502152d53666e942482bc3d1403ff9058ad629",
+      "total_rows": 12053,
+      "known_rows": 6146,
+      "positive_rows": 535
+    },
+    {
+      "session_key": 9558,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\9558\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "8af8e05bdb53a5eae3b6cb6d8cbf669175a08dfe007d0c33ac2fc3fe06df493d",
+      "total_rows": 10388,
+      "known_rows": 6755,
+      "positive_rows": 860
+    },
+    {
+      "session_key": 9566,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\9566\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "8cddca6bbabb638493d2daf76db0e164cb1cb61d9b671dc89ba59b3da3285d5f",
+      "total_rows": 11868,
+      "known_rows": 5610,
+      "positive_rows": 177
+    },
+    {
+      "session_key": 9574,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\9574\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "18948b25987788e6200d3f1452430827ea756d0247ae26f4e716d968dad083f5",
+      "total_rows": 13011,
+      "known_rows": 5599,
+      "positive_rows": 687
+    },
+    {
+      "session_key": 9582,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\9582\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "15aaf4952d5cf0f95283db1c964fa8252b197bf7e85c8d179253052a00893510",
+      "total_rows": 14458,
+      "known_rows": 9557,
+      "positive_rows": 875
+    },
+    {
+      "session_key": 9590,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\9590\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "fe6ae61a56efe0800784b1419ae741055c556d45017942f875752f373a28a725",
+      "total_rows": 9396,
+      "known_rows": 5169,
+      "positive_rows": 706
+    },
+    {
+      "session_key": 9598,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\9598\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "d1f9ce40e20b7d54d12b2bf0348f5a994f5ef831a19fc92cd41027285278a659",
+      "total_rows": 12569,
+      "known_rows": 7480,
+      "positive_rows": 751
+    },
+    {
+      "session_key": 9606,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\9606\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "85c2a51f59caff421a30e39d1d2bdfa5d24b1e2236b8fc25b45af55744c45006",
+      "total_rows": 11799,
+      "known_rows": 7412,
+      "positive_rows": 625
+    },
+    {
+      "session_key": 9617,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\9617\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "d0de84e69f7bc07d69757361ed66612caa8edea5752048216d19459e7aee12b4",
+      "total_rows": 9113,
+      "known_rows": 3995,
+      "positive_rows": 999
+    },
+    {
+      "session_key": 9625,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\9625\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "fdfe246003435b4b7eef7af33faf2cf88b0294972db6be491949ad25b312d621",
+      "total_rows": 11366,
+      "known_rows": 6701,
+      "positive_rows": 1044
+    },
+    {
+      "session_key": 9636,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\9636\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "aa2411246a71029f2c6d376345e89bde3b0d97e3a875a358f2ff0000f53120b7",
+      "total_rows": 12517,
+      "known_rows": 5320,
+      "positive_rows": 449
+    },
+    {
+      "session_key": 9644,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\9644\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "e186cc10d7a7d92c198ae474cbef58b828eab8b2db6431a6ca5647be73cc30d8",
+      "total_rows": 10890,
+      "known_rows": 5602,
+      "positive_rows": 1431
+    },
+    {
+      "session_key": 9655,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\9655\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "e661c360f25ab34ce6107991c6afe279bf0de404aceda7d6c30cc5926dfb8714",
+      "total_rows": 13064,
+      "known_rows": 6769,
+      "positive_rows": 464
+    },
+    {
+      "session_key": 9662,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\9662\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "9320d30de06fd871d58a9d3b464184ec8f0e6fc1eaa879173cf0724232ff2edc",
+      "total_rows": 9295,
+      "known_rows": 4416,
+      "positive_rows": 995
+    },
+    {
+      "session_key": 9693,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\9693\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "d56ebfbfef1d38ce00009466920d09d90c1188a23a2e73ec310943abfc82e005",
+      "total_rows": 10880,
+      "known_rows": 3856,
+      "positive_rows": 454
+    },
+    {
+      "session_key": 9998,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\9998\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "083efe14a1c759fdcec6213a0632f8711f665d5cf14bb94a6092cb5b8aa38fd2",
+      "total_rows": 11167,
+      "known_rows": 4927,
+      "positive_rows": 762
+    },
+    {
+      "session_key": 10006,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\10006\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "a83cff741036e82a14a09f36902ff3e4c6bea48c164814d7e7e2ed94a225a811",
+      "total_rows": 15222,
+      "known_rows": 9381,
+      "positive_rows": 454
+    },
+    {
+      "session_key": 10014,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\10014\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "8ff26b87cd389f57083a5430ee97b91f5b760f3450a38b16595ef803d52176c0",
+      "total_rows": 24358,
+      "known_rows": 13213,
+      "positive_rows": 1119
+    },
+    {
+      "session_key": 10022,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\10022\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "63690d00bfd081d8956c41927ac80d13f53a6a9fa39b049862e45afa4f8f2974",
+      "total_rows": 11948,
+      "known_rows": 7125,
+      "positive_rows": 1013
+    },
+    {
+      "session_key": 10033,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\10033\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "fde1d81e65500d11bf585e3eaf0ce3dfe18b3e53083cc29df7fb5decd184a892",
+      "total_rows": 4205,
+      "known_rows": 1980,
+      "positive_rows": 270
+    },
+    {
+      "session_key": 9987,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\9987\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "e8175a4bf0b26d50f7af90743ccfaa7df56e900fb976c36a41dbb4f76f619ba6",
+      "total_rows": 15465,
+      "known_rows": 8606,
+      "positive_rows": 1225
+    },
+    {
+      "session_key": 9979,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\9979\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "9f0207406252c19dd81300d212dde1fdd34dbafb4af0c6736f45f6e691bfb551",
+      "total_rows": 15841,
+      "known_rows": 8194,
+      "positive_rows": 0
+    },
+    {
+      "session_key": 9971,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\9971\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "4f71ce3fd3bc22961149345abfe5e5f5908831d429c50cecb2d7ce8e66fd1a25",
+      "total_rows": 11479,
+      "known_rows": 5059,
+      "positive_rows": 704
+    },
+    {
+      "session_key": 9963,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\9963\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "975ab3ca7f9b2afdec39d5815854a247b444be3ef5a59f48489ca3b9a5481d15",
+      "total_rows": 14456,
+      "known_rows": 8808,
+      "positive_rows": 1134
+    },
+    {
+      "session_key": 9955,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\9955\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "05b1203652d4d96fe3c1eb7a7a145a78163138ad9c44f0563e189a2e4b6aa412",
+      "total_rows": 10094,
+      "known_rows": 4991,
+      "positive_rows": 689
+    },
+    {
+      "session_key": 9947,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\9947\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "9dee148f1c611e13dcf7313de8813f7103e2cf91340e459b257dc6be5130aeb9",
+      "total_rows": 12657,
+      "known_rows": 3422,
+      "positive_rows": 566
+    },
+    {
+      "session_key": 9939,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\9939\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "af0f2bc36c5d8c69ca2bd44f9052be718d1d052b44fb55a58b40b8ea808a5883",
+      "total_rows": 13355,
+      "known_rows": 7205,
+      "positive_rows": 803
+    },
+    {
+      "session_key": 9928,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\9928\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "9697f4a20e5fb8e15f38495c6225679d40e84dbd251f67fceb7ae343aec68c65",
+      "total_rows": 15691,
+      "known_rows": 9143,
+      "positive_rows": 650
+    },
+    {
+      "session_key": 9920,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\9920\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "06043111f528932fe1299d3015518bfc4f4a4052fec8f003989a0624e39f1d06",
+      "total_rows": 22794,
+      "known_rows": 5630,
+      "positive_rows": 565
+    },
+    {
+      "session_key": 9912,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\9912\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "646f6b5e072db88ed1fc6cb4aecb105b82f6526bb3222ce7f3938ab4c2711d3e",
+      "total_rows": 11195,
+      "known_rows": 7011,
+      "positive_rows": 571
+    },
+    {
+      "session_key": 9904,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\9904\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "a1f380dbc24b2a6298c7b1b33f5e3a527cd8aa523d64d4571c200d1348fdc55f",
+      "total_rows": 13775,
+      "known_rows": 5664,
+      "positive_rows": 383
+    },
+    {
+      "session_key": 9896,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\9896\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "e3fcf596dbf8b556575a7639d7c0b096558fc41e9f68ff351037b413cbb27353",
+      "total_rows": 15493,
+      "known_rows": 8179,
+      "positive_rows": 304
+    },
+    {
+      "session_key": 9888,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\9888\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "de5270672cedade9194ae062b4a3e877847e9bcb4f947c5797eb00e4da56e688",
+      "total_rows": 11062,
+      "known_rows": 5825,
+      "positive_rows": 838
+    },
+    {
+      "session_key": 9877,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\9877\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "c0b8706de9241504bb32a03d3797d0d17a49311a74b920e75a5335ffa75b5dc6",
+      "total_rows": 12594,
+      "known_rows": 5819,
+      "positive_rows": 962
+    },
+    {
+      "session_key": 9869,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\9869\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "47a8b7b82c67b1925e51b937c8081fafc6d652fc424dc9a437e606e6c490ca30",
+      "total_rows": 14306,
+      "known_rows": 6477,
+      "positive_rows": 1140
+    },
+    {
+      "session_key": 9858,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\9858\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "ccca8102032cbd2e0a966cf0a9989ea963227f6672c9072c553598102c330795",
+      "total_rows": 8595,
+      "known_rows": 22,
+      "positive_rows": 22
+    },
+    {
+      "session_key": 9850,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\9850\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "afaa3a529048658b9b538a4b8125e2db7dd241ec47226f43c38f090c97fc8818",
+      "total_rows": 16366,
+      "known_rows": 9149,
+      "positive_rows": 137
+    },
+    {
+      "session_key": 9839,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\9839\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "eb5fd32ce79012d66ac298c1dd6ea7b2c19d4e820f243b5446e08297ce60a307",
+      "total_rows": 16455,
+      "known_rows": 9814,
+      "positive_rows": 1894
+    },
+    {
+      "session_key": 11234,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\11234\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "9773ca410b6eaec81bb99d0e40ff8b1a475ba99b173b924a404ea716aaa80cda",
+      "total_rows": 8753,
+      "known_rows": 4245,
+      "positive_rows": 862
+    },
+    {
+      "session_key": 11245,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\11245\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "72306a5552f668905475988fe2bd815dcf612f1eb37937df8782125f072a28d9",
+      "total_rows": 11470,
+      "known_rows": 4955,
+      "positive_rows": 1405
+    },
+    {
+      "session_key": 11253,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\11253\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "9a4c39e26dcc46d74d5ff4f7572825d2014bfa0450682addf3f3c4da58466f3b",
+      "total_rows": 18639,
+      "known_rows": 10968,
+      "positive_rows": 1382
+    },
+    {
+      "session_key": 11280,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\11280\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "b4c6c803c86e23201834d1552d090a2d92bb664266b34825e2fe3afc1cf428b0",
+      "total_rows": 12225,
+      "known_rows": 4581,
+      "positive_rows": 1219
+    },
+    {
+      "session_key": 11291,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\11291\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "529eab7e5a1c0637b0d554a2a68c2c156c4b40027d5be0a1d44e84ea7c5feb32",
+      "total_rows": 6657,
+      "known_rows": 2688,
+      "positive_rows": 517
+    },
+    {
+      "session_key": 11299,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\11299\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "9b187f969b3f93b5dffe86145f8128ddf17a4dad54819f2f405ddf5643f9aa47",
+      "total_rows": 12370,
+      "known_rows": 5560,
+      "positive_rows": 0
+    },
+    {
+      "session_key": 11307,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\11307\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "7a1484b2916546240776666ef7a19c0580fda0fa2da959ff4584d171c3c1642b",
+      "total_rows": 10439,
+      "known_rows": 5164,
+      "positive_rows": 483
+    },
+    {
+      "session_key": 11315,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\11315\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "e0ed82333654f1da0ae44f37d9418c51f9fe7f732c4ae8c4bf1547be32478800",
+      "total_rows": 10627,
+      "known_rows": 5366,
+      "positive_rows": 752
+    },
+    {
+      "session_key": 11326,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\11326\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "a7a5c637222993577c7266b4dbca56dc6d85d4b5a31e21a134db0ae668264da8",
+      "total_rows": 10696,
+      "known_rows": 5155,
+      "positive_rows": 851
+    },
+    {
+      "session_key": 11334,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\11334\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "6d001d31980ed9f683ab1836eadfd7ec5b9ce2c499c317c908792ac7af3f6d4b",
+      "total_rows": 12555,
+      "known_rows": 5551,
+      "positive_rows": 1319
+    },
+    {
+      "session_key": 11342,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\11342\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "68aa6725181a382aa504cb2b723883c1580c5a58c0e153805ff4b2075e186643",
+      "total_rows": 11740,
+      "known_rows": 6125,
+      "positive_rows": 612
+    },
+    {
+      "session_key": 11353,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\11353\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "71edcf65dcfec5c375a6e356acd137f20b369c1da6338fee38978323b9e8118a",
+      "total_rows": 13596,
+      "known_rows": 6179,
+      "positive_rows": 728
+    },
+    {
+      "session_key": 11361,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\11361\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "ceba61b772c8819b2ec274ab14f88b87aa201c424eb73fbe5765757065b9bd4a",
+      "total_rows": 11894,
+      "known_rows": 14,
+      "positive_rows": 14
+    },
+    {
+      "session_key": 11369,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\11369\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "64341e6de402026d1538b7496c1b62756ab97276b825d8d3d628d042654f417b",
+      "total_rows": 10558,
+      "known_rows": 4994,
+      "positive_rows": 388
+    },
+    {
+      "session_key": 11377,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\11377\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "cb22efdd1db5aeda5fada34d4b74a7c7d20711bd1b1c2ee29c301333f1873c43",
+      "total_rows": 15148,
+      "known_rows": 6309,
+      "positive_rows": 961
+    },
+    {
+      "session_key": 11731,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\11731\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "d5dbfa8cdeb64c92eff265ff05bf0a61f2dd161ab22f905ab4e5aad4dd2d1633",
+      "total_rows": 11394,
+      "known_rows": 168,
+      "positive_rows": 165
+    },
+    {
+      "session_key": 11388,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\11388\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "2cf15f2e819fde40f293d1c363540ada618538b35b28804959df3b431a9675e4",
+      "total_rows": 11383,
+      "known_rows": 6303,
+      "positive_rows": 811
+    },
+    {
+      "session_key": 11396,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\11396\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "6526a6a7d79b862a1d7cc9aab5b3fd662b27d9c8bca54255877cf925ff350a39",
+      "total_rows": 9412,
+      "known_rows": 3969,
+      "positive_rows": 873
+    },
+    {
+      "session_key": 11404,
+      "path": "C:\\Users\\tel93\\F1.second-screen\\backend\\data\\rebuild_20261125_v3\\processed\\11404\\labeled_3lap_v2.parquet",
+      "label_version": "v2-gap-evidence-negative-guard-v3",
+      "label_max_update_seconds": 10.0,
+      "sha256": "b334fb802b90e8a5b1c34b0de66816af1b64697a21de5ccb3dbf25fb671d103b",
+      "total_rows": 17229,
+      "known_rows": 4837,
+      "positive_rows": 487
+    }
+  ],
+  "partitions": {
+    "train": {
+      "rows": 382032,
+      "positives": 42822
+    },
+    "calibration": {
+      "rows": 21743,
+      "positives": 3198
+    },
+    "test": {
+      "rows": 4837,
+      "positives": 487
+    }
+  },
+  "parameters": {
+    "logistic": {
+      "base": {
+        "C": 1.0,
+        "class_weight": null,
+        "dual": false,
+        "fit_intercept": true,
+        "intercept_scaling": 1,
+        "l1_ratio": 0.0,
+        "max_iter": 5000,
+        "n_jobs": null,
+        "penalty": "deprecated",
+        "random_state": 42,
+        "solver": "lbfgs",
+        "tol": 0.0001,
+        "verbose": 0,
+        "warm_start": false
+      },
+      "calibrator": {
+        "C": 1.0,
+        "class_weight": null,
+        "dual": false,
+        "fit_intercept": true,
+        "intercept_scaling": 1,
+        "l1_ratio": 0.0,
+        "max_iter": 5000,
+        "n_jobs": null,
+        "penalty": "deprecated",
+        "random_state": null,
+        "solver": "lbfgs",
+        "tol": 0.0001,
+        "verbose": 0,
+        "warm_start": false
+      },
+      "slope": 0.7967586177923132,
+      "intercept": -0.028845934869587423
+    },
+    "xgboost": {
+      "base": {
+        "objective": "binary:logistic",
+        "base_score": null,
+        "booster": null,
+        "callbacks": null,
+        "colsample_bylevel": null,
+        "colsample_bynode": null,
+        "colsample_bytree": 0.8,
+        "device": null,
+        "early_stopping_rounds": null,
+        "enable_categorical": true,
+        "eval_metric": "logloss",
+        "feature_types": null,
+        "feature_weights": null,
+        "gamma": null,
+        "grow_policy": null,
+        "importance_type": null,
+        "interaction_constraints": null,
+        "learning_rate": 0.05,
+        "max_bin": null,
+        "max_cat_threshold": null,
+        "max_cat_to_onehot": null,
+        "max_delta_step": null,
+        "max_depth": 3,
+        "max_leaves": null,
+        "min_child_weight": 10,
+        "missing": "NaN",
+        "monotone_constraints": null,
+        "multi_strategy": null,
+        "n_estimators": 200,
+        "n_jobs": 2,
+        "num_parallel_tree": null,
+        "random_state": 42,
+        "reg_alpha": null,
+        "reg_lambda": 5.0,
+        "sampling_method": null,
+        "scale_pos_weight": null,
+        "subsample": 0.8,
+        "tree_method": "hist",
+        "validate_parameters": null,
+        "verbosity": null
+      },
+      "calibrator": {
+        "C": 1.0,
+        "class_weight": null,
+        "dual": false,
+        "fit_intercept": true,
+        "intercept_scaling": 1,
+        "l1_ratio": 0.0,
+        "max_iter": 5000,
+        "n_jobs": null,
+        "penalty": "deprecated",
+        "random_state": null,
+        "solver": "lbfgs",
+        "tol": 0.0001,
+        "verbose": 0,
+        "warm_start": false
+      },
+      "slope": 0.9360796384392112,
+      "intercept": 0.025051144789090762
+    }
+  },
+  "calibration_method": "regularized sigmoid on clipped logit probability",
+  "clip": 1e-06,
+  "python": "3.13.2",
+  "versions": {
+    "numpy": "2.3.5",
+    "pandas": "2.3.3",
+    "sklearn": "1.9.1",
+    "xgboost": "3.4.1"
+  },
+  "limitations": [
+    "Automatic labels; correlated rows, not independent overtake trials.",
+    "No test-set tuning, model selection or refitting on calibration races.",
+    "Decay must be chosen before inspecting the test race; no automatic tuning is performed.",
+    "One held-out race is insufficient for a stable generalization estimate.",
+    "Offline eligibility and finalized records are not a causal live replay.",
+    "Calibration may worsen probability estimates on shifted race conditions."
+  ]
+}
