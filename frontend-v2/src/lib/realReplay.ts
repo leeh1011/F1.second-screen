@@ -67,6 +67,7 @@ export function buildRealReplay(raceName: string, season: number, rows: ApiObser
   // 같은 두 차의 추월을 연속 랩에 중복으로 알리지 않기 위해 (관측 시점 차이로 순위가 흔들릴 수 있음)
   const lastOvertakeLap = new Map<string, number>();
   let prevStandings: Standing[] = [];
+  let prevTime: string | null = null;
 
   for (const lap of laps) {
     const obs = byLap.get(lap)!;
@@ -85,6 +86,8 @@ export function buildRealReplay(raceName: string, season: number, rows: ApiObser
         battles: [],
         standings: prevStandings,
         events: events.slice(0, 8),
+        // 관측이 없으니 앞 장면 바로 뒤 시각으로 둔다 (다음 장면까지 실제 시간만큼 머문다)
+        time: prevTime ? new Date(Date.parse(prevTime) + 1000).toISOString() : undefined,
       });
       prevStatus = "NO_DATA";
       prevBattles = [];
@@ -179,9 +182,11 @@ export function buildRealReplay(raceName: string, season: number, rows: ApiObser
       battles,
       standings,
       events: events.slice(0, 8),
+      time: obs[obs.length - 1].prediction_time,
     });
     prevStatus = status;
     prevLap = lap;
+    prevTime = obs[obs.length - 1].prediction_time;
     prevStandings = standings;
     prevBattles = battles; // 바로 앞 랩의 배틀만 비교 (SC 동안 바뀐 순위는 추월로 보지 않음)
   }
@@ -207,4 +212,31 @@ export function withProbabilities(replay: ReplayData, probs: Map<string, number 
       }),
     })),
   };
+}
+
+// 예시 데이터처럼 시각이 없을 때 쓰는 랩 시간 (초)
+export const DEFAULT_LAP_SECONDS = 90;
+
+// i번째 장면에서 다음 장면까지 실제 경기에서 흐른 시간 (밀리초)
+export function realDelayMs(frames: LiveState[], i: number): number {
+  const a = frames[i]?.time;
+  const b = frames[i + 1]?.time;
+  if (!a || !b) {
+    const laps = Math.max(1, (frames[i + 1]?.lap ?? frames[i].lap + 1) - frames[i].lap);
+    return laps * DEFAULT_LAP_SECONDS * 1000;
+  }
+  return Math.max(1000, Date.parse(b) - Date.parse(a));
+}
+
+// 경기의 대표 랩 시간 (초): 연속한 랩 사이 시간의 중앙값. 트랙 개념도에서 간격(초) → 거리 변환에 쓴다
+export function estimateLapSeconds(frames: LiveState[]): number {
+  const laps: number[] = [];
+  for (let i = 0; i + 1 < frames.length; i++) {
+    const a = frames[i].time;
+    const b = frames[i + 1].time;
+    if (a && b && frames[i + 1].lap - frames[i].lap === 1) laps.push((Date.parse(b) - Date.parse(a)) / 1000);
+  }
+  if (laps.length === 0) return DEFAULT_LAP_SECONDS;
+  laps.sort((x, y) => x - y);
+  return laps[Math.floor(laps.length / 2)];
 }

@@ -1,11 +1,3 @@
-export type Driver = {
-  id: number;
-  code: string; // 표시용 코드 (VER, NOR 등)
-  name: string;
-  team: string;
-  number: number;
-};
-
 // 타이어 정보
 export type Tyre = {
   compound: "SOFT" | "MEDIUM" | "HARD" | "UNKNOWN"; // UNKNOWN: 실제 데이터에 타이어 정보가 없을 때
@@ -36,6 +28,7 @@ export type LiveState = {
   battles: Battle[];
   standings: Standing[];
   events: LiveEvent[];
+  time?: string; // 실제 데이터: 이 장면(랩)의 마지막 관측 시각. 실제 속도 재생에 쓴다
 };
 
 //순위표 한 줄
