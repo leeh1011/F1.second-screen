@@ -89,7 +89,8 @@ export async function predictBattle(battle: Pick<Battle, "battle_id" | "predicti
 // ---------- 실시간 중계 (시뮬레이션) ----------
 // 백엔드가 저장된 경기를 서버 시계에 맞춰 흘려보낸다. 실제 라이브 피드로 바꿔도 이 형식은 그대로다.
 export type LiveMeta = {
-  mode: "simulated";
+  mode: "simulated" | "openf1" | "file"; // openf1: 실제 라이브, file: 원본 파일로 실시간 파이프라인 테스트
+  race_name?: string | null;             // 실제 라이브일 때 서버가 알려 주는 경기 이름
   race_id: number;
   from_lap: number;
   speed: number;        // 1 = 실제 경기 속도

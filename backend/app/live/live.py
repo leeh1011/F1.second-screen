@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field
 
 from app.api.replay import observation_items
 from app.core.config import settings
+from app.live import openf1_live
 from app.services.replay_service import candidates
 
 router = APIRouter(prefix='/api/live', tags=['live'])
@@ -77,14 +78,41 @@ def _status(state: dict) -> dict:
     }
 
 
+def _real_status() -> dict:
+    """실제 라이브(OpenF1) 또는 원본 파일 테스트의 상태 (프론트는 시뮬레이션과 같은 형식으로 받는다)"""
+    store = openf1_live.STORE
+    df = store.snapshot()
+    st = store.status()
+    first = None if df is None or df.empty else df.prediction_time.min()
+    last = None if df is None or df.empty else df.prediction_time.max()
+    now = _now().isoformat()
+    return {
+        'mode': settings.LIVE_SOURCE,
+        'race_id': st['session_key'] or 0,
+        'race_name': st['race_name'],
+        'from_lap': 1,
+        'speed': 1.0,
+        'started_at': 'live',               # 다시 시작되는 일이 없으므로 고정
+        'race_start': (first.isoformat() if first is not None else now),
+        'sim_time': (last.isoformat() if last is not None else now),
+        'total_laps': settings.LIVE_TOTAL_LAPS or st['max_lap'] or 0,
+        'finished': False,
+        'source': st,
+    }
+
+
 @router.post('/start')
 def start(body: LiveStart):
     """시뮬레이션을 (다시) 시작한다. 시연할 때 원하는 랩부터 시작할 수 있다."""
+    if openf1_live.STORE is not None:
+        raise HTTPException(409, '실제 라이브 중에는 다시 시작할 수 없습니다.')
     return _status(_start(body.race_id, body.from_lap, body.speed))
 
 
 @router.get('/status')
 def status():
+    if openf1_live.STORE is not None:
+        return {'running': True, **_real_status()}
     if _state is None:
         return {'mode': 'simulated', 'running': False}
     return {'running': True, **_status(_state)}
@@ -93,6 +121,13 @@ def status():
 @router.get('/observations')
 def observations(since: datetime | None = Query(None, description='이 시각 이후 관측만 (직전 응답의 sim_time)')):
     """지금 시뮬레이션 시각까지 들어온 관측. since 를 주면 그 뒤에 새로 들어온 것만."""
+    if openf1_live.STORE is not None:
+        df = openf1_live.STORE.snapshot()
+        meta = _real_status()
+        if df is None:
+            return {**meta, 'items': []}
+        window = df if since is None else df.loc[df.prediction_time.gt(pd.Timestamp(since))]
+        return {**meta, 'items': observation_items(window)}
     state = _state or _start(settings.LIVE_SIM_RACE_ID, 1, 1.0)  # 아무도 시작하지 않았으면 자동 시작
     sim = _sim_time(state)
     rows = _source_rows(state['race_id'])
