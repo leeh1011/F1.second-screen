@@ -359,7 +359,8 @@ export default function LivePage({
         onToggle={toggleAlerts}
         onThresholdChange={setThreshold}
       />
-      <AlertToast alerts={currentAlerts} onSelect={(id) => setSelectedId(id)} />
+      {/* 상세 패널이 열려 있으면 화면 안 알림이 패널을 가리지 않게 숨긴다 (시스템 알림은 그대로) */}
+      {!selectedId && <AlertToast alerts={currentAlerts} onSelect={(id) => setSelectedId(id)} />}
       <LiveHeader liveState={headerState} />
       <div className="live-grid">
         <section aria-labelledby="battles-title">
