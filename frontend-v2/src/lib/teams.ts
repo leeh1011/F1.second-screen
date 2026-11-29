@@ -55,7 +55,7 @@ const GRID: Record<number, Record<string, string>> = {
     GAS: "Alpine", COL: "Alpine",
     ALB: "Williams", SAI: "Williams",
     LAW: "RB", LIN: "RB",
-    OCO: "Haas", BEA: "Haas",
+    OCO: "Haas", BEA: "Haas", HIR: "Haas",
     // Audi, Cadillac 은 팀 색이 아직 없어 중립색으로 보인다
     HUL: "Audi", BOR: "Audi",
     PER: "Cadillac", BOT: "Cadillac",
@@ -63,7 +63,7 @@ const GRID: Record<number, Record<string, string>> = {
 };
 
 // 백엔드 실제 데이터는 드라이버를 차 번호로 준다 → 화면용 코드로 바꾸는 표
-// (2026 시즌 번호. 확실하지 않은 번호는 "#50"처럼 번호 그대로 보여 준다)
+// (2026 시즌 번호. 멕시코시티 GP 공식 결과와 대조함. 표에 없는 번호는 "#99"처럼 번호 그대로 보여 준다)
 const NUMBERS: Record<number, Record<number, string>> = {
   2026: {
     1: "NOR", 81: "PIA",
@@ -74,7 +74,7 @@ const NUMBERS: Record<number, Record<number, string>> = {
     10: "GAS", 43: "COL",
     23: "ALB", 55: "SAI",
     30: "LAW", 41: "LIN",
-    31: "OCO", 87: "BEA",
+    31: "OCO", 87: "BEA", 50: "HIR", // 50: 히라카와 료 (멕시코시티 GP에 Haas로 출전)
     27: "HUL", 5: "BOR",
     11: "PER", 77: "BOT",
   },
