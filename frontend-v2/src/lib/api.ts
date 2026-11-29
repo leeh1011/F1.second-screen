@@ -1,36 +1,19 @@
-import type { Battle, Driver, LiveState, ReplayData, ReplaySummary } from "@/types";
+import type { Battle, ReplayData, ReplaySummary } from "@/types";
 import { buildRealReplay, type ApiObservation } from "@/lib/realReplay";
-import mockDrivers from "../../public/drivers.json";
-import mockLive from "../../public/mock/live.json";
 import mockReplay from "../../public/mock/replay.json";
 import mockReplayList from "../../public/mock/replays.json";
 
 
 // 백엔드 주소. 설정하지 않으면 mock 데이터를 사용한다.
 // 예) .env.local 에 NEXT_PUBLIC_API_URL=http://localhost:8000
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+// 끝에 / 가 붙어 있어도 "//api/..." 가 되지 않도록 지운다
+const API_URL = process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "");
 
-async function request<T>(path: string): Promise<T> {
-  const res = await fetch(`${API_URL}${path}`);
-  if (!res.ok) throw new Error("서버 오류: " + res.status);
-  return res.json();
-}
+// 백엔드가 설정돼 있는지 (실제 경기를 재생할 수 있는지)
+export const HAS_API = Boolean(API_URL);
 
-// 드라이버 목록: GET /api/drivers
-export async function getDrivers(): Promise<Driver[]> {
-  if (!API_URL) return mockDrivers as Driver[];
-  return request<Driver[]>("/api/drivers");
-}
-
-// 드라이버 한 명: 목록에서 id로 찾는다 (상세 API가 생기면 교체)
-export async function getDriver(id: number): Promise<Driver | undefined> {
-  const drivers = await getDrivers();
-  return drivers.find((d) => d.id === id);
-}
-
-export async function getLiveState():Promise<LiveState>{
-  return mockLive as LiveState;
-}
+// 라이브 화면 기본 경기: 백엔드가 있으면 실제 경기, 없으면 예시
+export const DEFAULT_RACE = HAS_API ? "11404" : "2024-bahrain";
 
 // 리플레이 경기 목록
 // source: "api" 경기는 백엔드 주소(NEXT_PUBLIC_API_URL)가 있을 때만 재생할 수 있다.

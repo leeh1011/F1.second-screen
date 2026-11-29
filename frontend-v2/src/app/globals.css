@@ -327,10 +327,100 @@ select {
   }
 }
 
-/* ---------- 홈: 경기 고르기 ---------- */
-.start {
-  margin-top: 48px;
+/* ---------- 홈: 섹션 공통 · 사용법 · 모델 설명 ---------- */
+.hero-kicker {
+  margin-bottom: 12px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
 }
+
+.home-section {
+  margin-top: 56px;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  position: relative;
+  padding: 18px 18px 18px 64px;
+  background: var(--pitwall);
+}
+
+.step-num {
+  position: absolute;
+  top: 12px;
+  left: 18px;
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 900;
+  font-size: 34px;
+  line-height: 1;
+  color: var(--accent);
+}
+
+.step-title {
+  font-weight: 700;
+}
+
+.step-desc {
+  margin-top: 4px;
+  color: var(--sidewall);
+  font-size: 14px;
+}
+
+@media (min-width: 900px) {
+  .steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.facts {
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+
+.fact {
+  display: grid;
+  gap: 4px 24px;
+  padding: 12px 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.fact dt {
+  color: var(--sidewall);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.fact dd {
+  margin: 0;
+  font-size: 15px;
+}
+
+@media (min-width: 700px) {
+  .fact {
+    grid-template-columns: 160px minmax(0, 1fr);
+  }
+}
+
+.home-footer {
+  margin-top: 56px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  color: var(--sidewall);
+  font-size: 12px;
+}
+
+/* ---------- 홈: 경기 고르기 ---------- */
 
 .start-live {
   display: flex;
@@ -915,9 +1005,8 @@ a.replay-item:hover {
   position: sticky;
   bottom: 0;
   z-index: 5;
-  display: flex;
-  align-items: center;
-  gap: 10px;
+  display: grid;
+  gap: 8px;
   margin-top: 32px;
   padding: 12px 0 calc(12px + env(safe-area-inset-bottom));
   background: var(--tarmac);
@@ -942,21 +1031,107 @@ a.replay-item:hover {
   cursor: not-allowed;
 }
 
+.replay-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.replay-nav {
+  width: 42px;
+  height: 42px;
+  border: 0;
+  background: var(--gantry);
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.replay-nav:hover:not(:disabled) {
+  background: var(--line);
+}
+
+.replay-nav:disabled {
+  color: var(--line);
+  cursor: not-allowed;
+}
+
 .replay-steps {
   display: flex;
   flex: 1;
   gap: 3px;
+  min-width: 0;
 }
 
 .replay-step {
   flex: 1;
-  height: 8px;
+  min-width: 0;
+  height: 14px;
+  padding: 0;
+  border: 0;
+  border-top: 3px solid var(--tarmac);
+  border-bottom: 3px solid var(--tarmac);
+  cursor: pointer;
   background: var(--gantry);
   clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
 }
 
 .replay-step-on {
   background: var(--accent);
+}
+
+.replay-step:hover,
+.replay-step[aria-current="step"] {
+  border-color: transparent;
+}
+
+.replay-sub {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.replay-speed {
+  display: flex;
+  gap: 4px;
+}
+
+.replay-speed-btn {
+  height: 30px;
+  padding: 0 16px;
+  border: 0;
+  background: var(--pitwall);
+  color: var(--sidewall);
+  clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.replay-speed-btn.is-on {
+  background: var(--gantry);
+  color: var(--ink);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+.replay-next {
+  color: var(--sidewall);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+  .replay-reset,
+  .replay-count {
+    display: none;
+  }
+
+  .replay-play {
+    min-width: 0;
+  }
+
+  .replay-steps {
+    gap: 1px;
+  }
 }
 
 .replay-count {
@@ -1249,224 +1424,75 @@ a.replay-item:hover {
   }
 }
 
-/* ---------- 드라이버 목록 ---------- */
-.page-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 16px;
+/* ---------- 라이브: 트랙 개념도 ---------- */
+.track {
+  margin: 0;
 }
 
-.page-title {
-  font-size: 24px;
-  font-weight: 700;
-}
-
-.page-count {
-  color: var(--sidewall);
-  font-size: 14px;
-}
-
-.tools {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  margin-bottom: 20px;
-}
-
-@media (min-width: 720px) {
-  .tools {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-  }
-}
-
-.search-box {
-  position: relative;
+.track-svg {
   display: block;
-  min-width: 240px;
-}
-
-.search {
   width: 100%;
-  height: 40px;
-  padding: 0 36px 0 0;
-  border: 0;
-  border-bottom: 2px solid var(--line);
-  border-radius: 0;
-  background: transparent;
+  height: auto;
+  background: var(--pitwall);
 }
 
-.search::placeholder {
-  color: var(--sidewall);
+.track-edge {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 44;
+  stroke-linejoin: round;
 }
 
-.search:focus {
-  border-bottom-color: var(--ink);
+.track-road {
+  fill: none;
+  stroke: var(--gantry);
+  stroke-width: 34;
+  stroke-linejoin: round;
 }
 
-.clear {
-  position: absolute;
-  right: 0;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 32px;
-  height: 32px;
-  border: 0;
-  background: transparent;
-  color: var(--sidewall);
-  font-size: 20px;
-  cursor: pointer;
+.track-finish {
+  stroke: var(--ink);
+  stroke-width: 6;
+  stroke-dasharray: 6 6;
 }
 
-.clear:hover {
-  color: var(--ink);
+.track-car {
+  transition: transform 0.1s linear;
 }
 
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px;
+.track-car circle {
+  stroke: var(--tarmac);
+  stroke-width: 3;
 }
 
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 36px;
-  padding: 0 20px;
-  border: 0;
-  background: var(--gantry);
-  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
-  font-size: 14px;
-  cursor: pointer;
+.track-dot-battle {
+  stroke: var(--ink) !important;
+  stroke-width: 4 !important;
 }
 
-.chip:hover {
-  background: var(--line);
+.track-dot-est {
+  opacity: 0.45;
 }
 
-.chip[aria-pressed="true"] {
-  background: var(--team, var(--ink));
-  color: var(--on-team, var(--tarmac));
-  font-weight: 700;
-}
-
-.chip-dot {
-  width: 8px;
-  height: 8px;
-  background: var(--team);
-}
-
-.chip[aria-pressed="true"] .chip-dot {
-  display: none;
-}
-
-.driver-list {
-  display: flex;
-  flex-direction: column;
-  border-top: 1px solid var(--line);
-}
-
-.card-link {
-  display: block;
-  border-bottom: 1px solid var(--line);
-  color: inherit;
-  text-decoration: none;
-}
-
-.driver-row {
-  display: grid;
-  grid-template-columns: 84px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 16px;
-  padding: 10px 0 10px 8px;
-}
-
-.card-link:hover .driver-row {
-  background: color-mix(in srgb, var(--team) 12%, transparent);
-}
-
-.driver-number {
+.track-label {
+  fill: var(--ink);
   font-family: var(--display);
   font-style: italic;
-  font-weight: 900;
-  font-size: 58px;
-  line-height: 1;
-  color: var(--team);
-  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  font-size: 28px;
+  paint-order: stroke;
+  stroke: var(--tarmac);
+  stroke-width: 6px;
 }
 
-.driver-name {
-  font-size: 17px;
-  font-weight: 700;
-  line-height: 1.3;
-}
-
-.driver-team {
+.track-note {
+  margin-top: 8px;
   color: var(--sidewall);
-  font-size: 14px;
+  font-size: 12px;
 }
 
-.driver-tag {
-  display: inline-flex;
-  align-items: center;
-  height: 34px;
-  padding: 0 22px 0 26px;
-  background: var(--team);
-  color: var(--on-team);
-  clip-path: polygon(10px 0, 100% 0, 100% 100%, 0 100%);
-  font-family: var(--display);
-  font-style: italic;
-  font-weight: 900;
-  font-size: 26px;
-  letter-spacing: 0.02em;
-}
-
-/* ---------- 드라이버 상세 ---------- */
-.back-link {
-  display: inline-block;
-  margin-bottom: 24px;
-  color: var(--sidewall);
-  text-decoration: none;
-}
-
-.back-link:hover {
-  color: var(--ink);
-}
-
-.driver-hero {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: end;
-  gap: 16px 28px;
-  padding: 8px 0 28px;
-  border-bottom: 1px solid var(--line);
-}
-
-.driver-hero-number {
-  font-family: var(--display);
-  font-style: italic;
-  font-weight: 900;
-  font-size: clamp(130px, 30vw, 240px);
-  line-height: 0.8;
-  color: var(--team);
-  font-variant-numeric: tabular-nums;
-}
-
-.driver-hero-name {
-  font-size: clamp(28px, 5vw, 44px);
-  font-weight: 700;
-  line-height: 1.2;
-}
-
-.driver-hero-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  margin-top: 12px;
-  color: var(--sidewall);
+@media (prefers-reduced-motion: reduce) {
+  .track-car {
+    transition: none;
+  }
 }

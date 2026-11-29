@@ -6,15 +6,16 @@ import LiveHeader from "@/components/LiveHeader";
 import BattleCard from "@/components/BattleCard";
 import StandingsTable from "@/components/StandingsTable";
 import EventFeed from "@/components/EventFeed";
-import ReplayControls from "@/components/ReplayControls";
+import ReplayControls, { DEMO_LAP_MS, type ReplaySpeed } from "@/components/ReplayControls";
+import TrackMap from "@/components/TrackMap";
 import TeamTheme from "@/components/TeamTheme";
 import BattleDetail from "@/components/BattleDetail";
 import AlertSettings from "@/components/AlertSettings";
 import AlertToast from "@/components/AlertToast";
 import { computeAlerts } from "@/lib/alerts";
 import { requestNotificationPermission, showSystemNotification } from "@/lib/notify";
-import { ApiError, getReplay, predictBattle } from "@/lib/api";
-import { probKey, withProbabilities } from "@/lib/realReplay";
+import { ApiError, DEFAULT_RACE, getReplay, predictBattle } from "@/lib/api";
+import { estimateLapSeconds, probKey, realDelayMs, withProbabilities } from "@/lib/realReplay";
 import { seasonOf, teamOfDriver } from "@/lib/teams";
 import type { ReplayData } from "@/types";
 
@@ -24,11 +25,13 @@ export default function LivePage({
   searchParams: Promise<{ race?: string }>;
 }) {
   // 주소의 ?race=... 값 (없으면 기본 경기)
-  const { race = "2024-bahrain" } = use(searchParams);
+  const { race = DEFAULT_RACE } = use(searchParams);
 
   const [replay, setReplay] = useState<ReplayData | null>(null);
   const [frameIndex, setFrameIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
+  // 세컨드 스크린이라 기본은 실제 경기 속도, 발표·시연할 때는 랩당 5초
+  const [speed, setSpeed] = useState<ReplaySpeed>("real");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [missing, setMissing] = useState(false); // 재생할 수 없는 경기
   const [loadError, setLoadError] = useState<string | null>(null);    // 실제 경기 데이터를 못 받음
@@ -109,23 +112,19 @@ export default function LivePage({
   // 받아 온 확률을 채운 장면들 (예시 데이터는 그대로)
   const view = useMemo(() => (replay ? withProbabilities(replay, probs) : null), [replay, probs]);
 
-  // 재생 중이면 3초마다 다음 장면으로
+  // 재생: 지금 장면에서 다음 장면까지 기다렸다가 넘긴다
+  //  - 실제 경기 속도: 두 장면의 관측 시각 차이만큼 (랩 하나 약 1분 20초)
+  //  - 시연용: 랩당 5초
   useEffect(() => {
     if (!playing || !replay) return;
-
     const lastIndex = replay.frames.length - 1;
-    const id = setInterval(() => {
-      setFrameIndex((i) => {
-        if (i >= lastIndex) {          // 마지막이면 멈춤
-          setPlaying(false);
-          return i;
-        }
-        return i + 1;                  // 아니면 다음 장면
-      });
-    }, 3000);
-
-    return () => clearInterval(id);
-  }, [playing, replay]);
+    const delay = speed === "demo" ? DEMO_LAP_MS : realDelayMs(replay.frames, frameIndex);
+    const id = setTimeout(() => {
+      setFrameIndex((i) => Math.min(i + 1, lastIndex));
+      if (frameIndex + 1 >= lastIndex) setPlaying(false); // 마지막 장면이면 멈춤
+    }, delay);
+    return () => clearTimeout(id);
+  }, [playing, replay, frameIndex, speed]);
 
   // 장면이 바뀔 때마다 알릴 것이 있으면 시스템 알림 보내기
   useEffect(() => {
@@ -229,6 +228,10 @@ export default function LivePage({
 
   const prevState = frameIndex > 0 ? view.frames[frameIndex - 1] : null;
 
+  // 다음 장면까지 시간과 이 경기의 대표 랩 시간 (트랙 개념도·남은 시간 표시용)
+  const delayMs = speed === "demo" ? DEMO_LAP_MS : realDelayMs(view.frames, frameIndex);
+  const lapSeconds = estimateLapSeconds(view.frames);
+
   // 이전 장면에서 같은 배틀의 확률 찾기 (없으면 null)
   function prevProbability(battleId: string): number | null {
     const prev = prevState?.battles.find((b) => b.battle_id === battleId);
@@ -321,6 +324,19 @@ export default function LivePage({
           )}
         </section>
         <div className="live-side">
+          <section aria-labelledby="track-title">
+            <h2 id="track-title" className="section-title">트랙</h2>
+            <TrackMap
+              key={`${frameIndex}-${playing}-${speed}`}
+              standings={state.standings}
+              battleCodes={battleCodes}
+              labelCodes={top3[0] ? [top3[0].attacker_code, top3[0].defender_code] : []}
+              lapSeconds={lapSeconds}
+              running={playing && frameIndex < view.frames.length - 1}
+              durationMs={delayMs}
+              season={season}
+            />
+          </section>
           <section aria-labelledby="standings-title">
             <h2 id="standings-title" className="section-title">순위</h2>
             {isReal && (
@@ -340,6 +356,11 @@ export default function LivePage({
         playing={playing}
         frameIndex={frameIndex}
         totalFrames={view.frames.length}
+        laps={view.frames.map((f) => f.lap)}
+        speed={speed}
+        delayMs={delayMs}
+        onSpeedChange={setSpeed}
+        onSeek={(i) => setFrameIndex(Math.max(0, Math.min(view.frames.length - 1, i)))}
         onTogglePlay={() => setPlaying((p) => !p)}
         onReset={() => {
           setPlaying(false);
