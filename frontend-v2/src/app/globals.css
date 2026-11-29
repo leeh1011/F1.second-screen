@@ -1792,3 +1792,85 @@ body:has(.mini-page) .content {
   font-weight: 600;
   cursor: pointer;
 }
+
+/* ---------- AI 해설 ---------- */
+.ai-comment {
+  margin-bottom: 10px;
+  padding: 12px 14px;
+  background: var(--pitwall);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.detail .ai-comment,
+.detail-panel .ai-comment {
+  margin: 16px 0 0;
+}
+
+.ai-comment-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-bottom: 6px;
+}
+
+.ai-comment-tag {
+  padding: 2px 10px;
+  background: var(--accent);
+  color: var(--on-accent);
+  clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.ai-comment-src {
+  color: var(--sidewall);
+  font-size: 12px;
+}
+
+.ai-comment-text {
+  min-height: 1.6em;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.ai-comment-facts {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  color: var(--sidewall);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* ---------- 데스크톱 오버레이 앱: 투명 배경 작은 창 ---------- */
+html:has(.mini-transparent),
+body:has(.mini-transparent) {
+  background: transparent !important;
+}
+
+.mini.mini-transparent {
+  min-height: 100vh;
+  background: rgb(19 22 25 / var(--mini-alpha, 0.55));
+  backdrop-filter: none;
+  border-radius: 10px;
+}
+
+.mini-transparent .mini-row {
+  background: rgb(28 32 37 / calc(var(--mini-alpha, 0.55) + 0.15));
+}
+
+/* 머리 부분을 잡고 창을 옮길 수 있게 (오버레이 앱) */
+.mini-transparent .mini-head {
+  -webkit-app-region: drag;
+  cursor: move;
+}
+
+.mini-transparent button,
+.mini-transparent input {
+  -webkit-app-region: no-drag;
+}
+
+.mini-alpha {
+  width: 64px;
+  accent-color: var(--accent);
+}

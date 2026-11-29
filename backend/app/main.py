@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.api.replay import PredictionRequest, PredictionResponse, predict_observation, router
 from app.core.config import settings
 from app.live.live import router as live_router
+from app.api.commentary import router as commentary_router
 from app.live.openf1_live import start_store
 from app.ml.serving import load_model, predict_probability
 
@@ -96,6 +97,7 @@ app.add_middleware(GZipMiddleware, minimum_size=1000)
 
 app.include_router(router)
 app.include_router(live_router)
+app.include_router(commentary_router)
 
 
 @app.get("/")

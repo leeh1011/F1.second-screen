@@ -1,0 +1,13 @@
+{
+  "name": "raceiq-overlay",
+  "version": "1.0.0",
+  "private": true,
+  "description": "RaceIQ Overtake 작은 창을 중계 화면 위에 반투명으로 띄우는 데스크톱 오버레이",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "33.2.1"
+  }
+}

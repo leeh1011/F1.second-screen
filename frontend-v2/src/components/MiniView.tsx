@@ -1,4 +1,6 @@
-import type { CSSProperties } from "react";
+"use client";
+
+import { useState, type CSSProperties } from "react";
 import type { Battle, LiveEvent } from "@/types";
 import { teamOfDriver, themeFor } from "@/lib/teams";
 
@@ -17,15 +19,36 @@ type MiniViewProps = {
   season?: number;
   onSelect: (battleId: string) => void; // 배틀을 누르면 원래 화면에서 상세 열기
   onOpenFull: () => void;               // 원래 화면으로
+  transparent?: boolean;                // 데스크톱 오버레이 앱: 창 배경을 투명하게, 투명도 조절
 };
 
 // 중계 화면 모서리에 띄워 두는 작은 창: 추월 확률만 간단히
 function MiniView({
   live, raceName, lap, totalLaps, statusLabel, paused, battles, prevProbability,
-  pendingCount, lastEvent, delaySec, season, onSelect, onOpenFull,
+  pendingCount, lastEvent, delaySec, season, onSelect, onOpenFull, transparent = false,
 }: MiniViewProps) {
+  // 배경 불투명도 (0.2~1). 오버레이 앱에서만 쓰고, 브라우저에 저장해 둔다
+  const [alpha, setAlpha] = useState<number>(() => {
+    try {
+      return Number(window.localStorage.getItem("raceiq-mini-alpha")) || 0.55;
+    } catch {
+      return 0.55;
+    }
+  });
+  function changeAlpha(v: number) {
+    setAlpha(v);
+    try {
+      window.localStorage.setItem("raceiq-mini-alpha", String(v));
+    } catch {
+      /* 저장 못 해도 동작에는 문제없음 */
+    }
+  }
+
   return (
-    <div className="mini">
+    <div
+      className={`mini${transparent ? " mini-transparent" : ""}`}
+      style={transparent ? ({ "--mini-alpha": alpha } as CSSProperties) : undefined}
+    >
       <div className="mini-head">
         {live ? <span className="live-badge mini-badge">LIVE</span> : <span className="mini-tag">리플레이</span>}
         <span className="mini-race">{raceName}</span>
@@ -71,6 +94,13 @@ function MiniView({
           {lastEvent ? `${lastEvent.lap}랩 · ${lastEvent.message}` : "3랩 안 추월 확률"}
           {live && delaySec > 0 && ` · 중계 ${delaySec}초 맞춤`}
         </span>
+        {transparent && (
+          <input
+            type="range" min={0.2} max={1} step={0.05} value={alpha}
+            onChange={(e) => changeAlpha(Number(e.target.value))}
+            className="mini-alpha" aria-label="배경 불투명도"
+          />
+        )}
         <button type="button" className="mini-open" onClick={onOpenFull}>원래 화면 ↗</button>
       </div>
     </div>

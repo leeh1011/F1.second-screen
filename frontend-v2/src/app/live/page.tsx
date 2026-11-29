@@ -3,6 +3,7 @@
 import { use, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import MiniView from "@/components/MiniView";
+import AiComment from "@/components/AiComment";
 import Link from "next/link";
 import LiveHeader from "@/components/LiveHeader";
 import BattleCard from "@/components/BattleCard";
@@ -30,10 +31,10 @@ import type { ReplayData } from "@/types";
 export default function LivePage({
   searchParams,
 }: {
-  searchParams: Promise<{ race?: string; mode?: string; view?: string }>;
+  searchParams: Promise<{ race?: string; mode?: string; view?: string; transparent?: string }>;
 }) {
   // 주소의 ?race=... 값 (없으면 기본 경기), ?mode=live 면 실시간 중계(시뮬레이션)
-  const { race = DEFAULT_RACE, mode, view: viewMode } = use(searchParams);
+  const { race = DEFAULT_RACE, mode, view: viewMode, transparent } = use(searchParams);
   const isLive = mode === "live";
   const isMiniPage = viewMode === "mini"; // 작은 창 전용 주소 (작은 창 기능이 없는 브라우저용)
 
@@ -466,6 +467,7 @@ export default function LivePage({
       season={season}
       onSelect={(id) => backToFull(id)}
       onOpenFull={() => backToFull()}
+      transparent={isMiniPage && transparent === "1"}
     />
   );
 
@@ -541,6 +543,10 @@ export default function LivePage({
             <p className="state-note">지금은 예측할 수 있는 배틀이 없어요.</p>
           ) : (
             <div className="battle-list">
+              {/* 가장 확률 높은 배틀의 AI 해설 (실제 데이터일 때, 랩마다 갱신) */}
+              {isReal && top3[0] && (
+                <AiComment key={`${top3[0].battle_id}-${top3[0].lap}`} battle={top3[0]} />
+              )}
               {top3.map((b, i) => (
                 <BattleCard
                   key={b.battle_id}
