@@ -49,10 +49,40 @@ const GRID: Record<number, Record<string, string>> = {
   2026: {
     ANT: "Mercedes", RUS: "Mercedes",
     HAM: "Ferrari", LEC: "Ferrari",
-    VER: "Red Bull",
+    VER: "Red Bull", HAD: "Red Bull",
     NOR: "McLaren", PIA: "McLaren",
+    ALO: "Aston Martin", STR: "Aston Martin",
+    GAS: "Alpine", COL: "Alpine",
+    ALB: "Williams", SAI: "Williams",
+    LAW: "RB", LIN: "RB",
+    OCO: "Haas", BEA: "Haas",
+    // Audi, Cadillac 은 팀 색이 아직 없어 중립색으로 보인다
+    HUL: "Audi", BOR: "Audi",
+    PER: "Cadillac", BOT: "Cadillac",
   },
 };
+
+// 백엔드 실제 데이터는 드라이버를 차 번호로 준다 → 화면용 코드로 바꾸는 표
+// (2026 시즌 번호. 확실하지 않은 번호는 "#50"처럼 번호 그대로 보여 준다)
+const NUMBERS: Record<number, Record<number, string>> = {
+  2026: {
+    1: "NOR", 81: "PIA",
+    3: "VER", 6: "HAD",
+    16: "LEC", 44: "HAM",
+    63: "RUS", 12: "ANT",
+    14: "ALO", 18: "STR",
+    10: "GAS", 43: "COL",
+    23: "ALB", 55: "SAI",
+    30: "LAW", 41: "LIN",
+    31: "OCO", 87: "BEA",
+    27: "HUL", 5: "BOR",
+    11: "PER", 77: "BOT",
+  },
+};
+
+export function codeOfNumber(num: number, season: number): string {
+  return NUMBERS[season]?.[num] ?? `#${num}`;
+}
 
 // "2024 바레인 GP" → 2024
 export function seasonOf(raceName: string): number | undefined {

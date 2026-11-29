@@ -484,6 +484,11 @@ a.replay-item:hover {
   color: var(--flag-sc);
 }
 
+/* 실제 데이터에 관측이 없는 구간 */
+.flag-no_data {
+  color: var(--sidewall);
+}
+
 .lap-line {
   display: flex;
   align-items: baseline;

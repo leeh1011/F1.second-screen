@@ -52,7 +52,7 @@ export default async function Home() {
           <div>
             <p className="start-live-title">실시간 경기</p>
             <p className="start-live-desc">
-              지금 진행 중인 경기가 없어요. 실시간 데이터 연동은 준비 중이라, 아래 리플레이로 먼저 체험해 보세요.
+              지금 진행 중인 경기가 없어요. 실시간 연동은 준비 중이라, 아래 실제 경기 리플레이로 먼저 체험해 보세요.
             </p>
           </div>
         </div>
@@ -64,14 +64,19 @@ export default async function Home() {
                 <Link href={`/live?race=${r.id}`} className="replay-item">
                   <span className="replay-item-name">{r.race_name}</span>
                   <span className="replay-item-laps">{r.laps}</span>
-                  <span className="replay-item-summary">{r.summary}</span>
+                  <span className="replay-item-summary">
+                    {r.summary}
+                    {r.note && <> · {r.note}</>}
+                  </span>
                   <span className="replay-item-go">재생 →</span>
                 </Link>
               ) : (
                 <div className="replay-item replay-item-off" aria-disabled="true">
                   <span className="replay-item-name">{r.race_name}</span>
                   <span className="replay-item-laps">준비 중</span>
-                  <span className="replay-item-summary">{r.summary}</span>
+                  <span className="replay-item-summary">
+                    {r.source === "api" ? "백엔드 서버 연결 후 재생할 수 있어요" : r.summary}
+                  </span>
                 </div>
               )}
             </li>
