@@ -133,7 +133,12 @@ function TrackMap({
   const unknown = cars.filter((c) => c.estimated).length;
   // 실제 서킷 모양이 있으면 그걸로, 없으면 개념용 모양 (모양 계산은 트랙이 바뀔 때만)
   const geo = useMemo(() => (track ? realGeometry(track) : conceptGeometry()), [track]);
+  // 출발선: 트랙 진행 방향에 수직으로 놓인 체커기 무늬 직사각형
   const finish = geo.at(0);
+  const ahead = geo.at(0.003);
+  const finishAngle = (Math.atan2(ahead.y - finish.y, ahead.x - finish.x) * 180) / Math.PI;
+  const cell = geo.real ? 10 : 11;         // 체커 한 칸 크기 (트랙 폭보다 넓게 보이도록)
+  const across = 6;                        // 트랙을 가로지르는 칸 수
 
   return (
     <figure className="track">
@@ -141,7 +146,31 @@ function TrackMap({
         aria-label={`${track ? track.name : "트랙 개념도"}. 선두 ${cars[0]?.code ?? "-"} 기준으로 ${cars.length}대의 위치를 간격으로 표시`}>
         <path d={geo.d} className="track-edge" />
         <path d={geo.d} className="track-road" />
-        <circle cx={finish.x} cy={finish.y} r={geo.real ? 9 : 12} className="track-finish-dot" />
+        <g
+          className="track-finish-line"
+          transform={`translate(${finish.x} ${finish.y}) rotate(${finishAngle})`}
+          aria-label="출발선"
+        >
+          {/* 진행 방향(x)으로 2칸, 트랙을 가로질러(y) across 칸 */}
+          {Array.from({ length: 2 * across }, (_, i) => {
+            const col = i % 2;
+            const row = Math.floor(i / 2);
+            return (
+              <rect
+                key={i}
+                x={(col - 1) * cell}
+                y={(row - across / 2) * cell}
+                width={cell}
+                height={cell}
+                className={(col + row) % 2 === 0 ? "track-check-light" : "track-check-dark"}
+              />
+            );
+          })}
+          <rect
+            x={-cell} y={(-across / 2) * cell} width={cell * 2} height={cell * across}
+            className="track-check-frame"
+          />
+        </g>
         {cars.map((c) => {
           const { x, y } = geo.at(shown[c.code] ?? (raceMs - lapStartMs) / lapMs - c.behind / lapSeconds);
           const battle = battleCodes.includes(c.code);
@@ -161,7 +190,7 @@ function TrackMap({
       </svg>
       <figcaption className="track-note">
         {track
-          ? `${track.name} 실제 모양이에요 (OpenF1 위치 데이터). 차 위치는 좌표가 아니라 앞차와의 시간 간격으로 계산했고, 흰 점이 출발선이에요.`
+          ? `${track.name} 실제 모양이에요 (OpenF1 위치 데이터). 차 위치는 좌표가 아니라 앞차와의 시간 간격으로 계산했고, 체커 무늬가 출발선이에요.`
           : "트랙 개념도예요. 실제 좌표가 아니라 앞차와의 시간 간격으로 위치를 그렸어요."}
         {unknown > 0 && ` 간격을 모르는 ${unknown}대는 ${UNKNOWN_GAP}초 뒤로 가정했어요.`}
       </figcaption>

@@ -1528,10 +1528,18 @@ a.replay-item:hover {
   stroke-width: 18;
 }
 
-.track-finish-dot {
+.track-check-light {
   fill: var(--ink);
-  stroke: var(--tarmac);
-  stroke-width: 3;
+}
+
+.track-check-dark {
+  fill: var(--tarmac);
+}
+
+.track-check-frame {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
 }
 
 .track-finish {
