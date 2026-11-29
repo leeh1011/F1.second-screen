@@ -27,6 +27,26 @@ class PredictionResponse(BaseModel):
     probability: float = Field(ge=0, le=1)
 
 
+# 화면에 내려 주는 관측 필드 (배틀 목록·실시간 시뮬레이션 공통)
+OBSERVATION_COLUMNS = [
+    'battle_id', 'prediction_time', 'attacker_number', 'defender_number',
+    'attacker_lap', 'defender_lap', 'gap', 'attacker_compound',
+    'defender_compound', 'attacker_tyre_age', 'defender_tyre_age', 'battle_ready',
+    # 프론트 화면용: 순위표, 세이프티카/옐로 표시, 피트로 인한 순위 변동 구분
+    'attacker_position', 'defender_position', 'neutralized', 'yellow_active',
+    'pit_related_lap',
+]
+
+
+def observation_items(frame):
+    items = []
+    for row in frame[OBSERVATION_COLUMNS].to_dict('records'):
+        row = {key: None if pd.isna(value) else value for key, value in row.items()}
+        row['prediction_time'] = row['prediction_time'].isoformat()
+        items.append(row)
+    return items
+
+
 @router.get('/races/{race_id}/battles')
 def list_battles(race_id: int, offset: int = Query(0, ge=0), limit: int = Query(500, ge=1, le=2000), ready_only: bool = False):
     if race_id <= 0:
@@ -34,17 +54,7 @@ def list_battles(race_id: int, offset: int = Query(0, ge=0), limit: int = Query(
     data = candidates(race_id)
     if ready_only:
         data = data.loc[data.battle_ready.eq(True)]
-    columns = ['battle_id', 'prediction_time', 'attacker_number', 'defender_number',
-               'attacker_lap', 'defender_lap', 'gap', 'attacker_compound',
-               'defender_compound', 'attacker_tyre_age', 'defender_tyre_age', 'battle_ready',
-               # 프론트 화면용: 순위표, 세이프티카/옐로 표시, 피트로 인한 순위 변동 구분
-               'attacker_position', 'defender_position', 'neutralized', 'yellow_active',
-               'pit_related_lap']
-    items = []
-    for row in data.iloc[offset:offset + limit][columns].to_dict('records'):
-        row = {key: None if pd.isna(value) else value for key, value in row.items()}
-        row['prediction_time'] = row['prediction_time'].isoformat()
-        items.append(row)
+    items = observation_items(data.iloc[offset:offset + limit])
     next_offset = offset + len(items)
     return {'race_id': race_id, 'session_key': race_id, 'items': items,
             'total': len(data), 'next_offset': next_offset if next_offset < len(data) else None}

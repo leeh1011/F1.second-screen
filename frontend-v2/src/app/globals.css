@@ -431,6 +431,21 @@ select {
   background: var(--pitwall);
 }
 
+.start-live-on {
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+  box-shadow: inset 3px 0 0 var(--tyre-soft);
+}
+
+.start-live-on:hover {
+  background: var(--gantry);
+}
+
+.start-live-on > div {
+  flex: 1;
+}
+
 .start-live-dot {
   width: 10px;
   height: 10px;
@@ -1496,3 +1511,60 @@ a.replay-item:hover {
     transition: none;
   }
 }
+
+/* ---------- 실시간 중계 (시뮬레이션) ---------- */
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 14px 0 12px;
+  background: var(--tyre-soft);
+  color: #1a0705;
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+}
+
+.live-badge::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: live-blink 1.2s steps(2, start) infinite;
+}
+
+.live-badge-off {
+  background: var(--gantry);
+  color: var(--sidewall);
+}
+
+.live-badge-off::before {
+  animation: none;
+}
+
+.live-info {
+  color: var(--sidewall);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.live-ago {
+  margin-left: auto;
+}
+
+@keyframes live-blink {
+  to {
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-badge::before {
+    animation: none;
+  }
+}
+

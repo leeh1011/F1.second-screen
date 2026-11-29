@@ -9,6 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.api.replay import PredictionRequest, PredictionResponse, predict_observation, router
 from app.core.config import settings
+from app.live.live import router as live_router
 from app.ml.serving import load_model, predict_probability
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -91,6 +92,7 @@ app.add_middleware(
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 
 app.include_router(router)
+app.include_router(live_router)
 
 
 @app.get("/")

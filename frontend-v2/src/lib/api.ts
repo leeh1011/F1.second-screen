@@ -85,3 +85,38 @@ export async function predictBattle(battle: Pick<Battle, "battle_id" | "predicti
     throw err;
   }
 }
+
+// ---------- 실시간 중계 (시뮬레이션) ----------
+// 백엔드가 저장된 경기를 서버 시계에 맞춰 흘려보낸다. 실제 라이브 피드로 바꿔도 이 형식은 그대로다.
+export type LiveMeta = {
+  mode: "simulated";
+  race_id: number;
+  from_lap: number;
+  speed: number;        // 1 = 실제 경기 속도
+  started_at: string;   // 시뮬레이션을 시작한 서버 시각
+  race_start: string;   // 시뮬레이션이 시작된 경기 시각
+  sim_time: string;     // 지금 경기 시각 (다음 요청의 since 로 쓴다)
+  total_laps: number;
+  finished: boolean;
+};
+
+// 새로 들어온 관측: GET /api/live/observations?since=...
+export async function getLiveObservations(since: string | null): Promise<LiveMeta & { items: ApiObservation[] }> {
+  const q = since ? `?since=${encodeURIComponent(since)}` : "";
+  return fetchJson(`/api/live/observations${q}`);
+}
+
+// 시뮬레이션 (다시) 시작: POST /api/live/start
+export async function startLive(fromLap = 1, speed = 1): Promise<LiveMeta> {
+  return fetchJson("/api/live/start", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ from_lap: fromLap, speed }),
+  });
+}
+
+// 경기 id → 화면에 보여 줄 경기 이름
+export async function raceNameOf(raceId: number | string): Promise<string> {
+  const r = (mockReplayList as ReplaySummary[]).find((x) => x.id === String(raceId));
+  return r?.race_name ?? `경기 ${raceId}`;
+}
