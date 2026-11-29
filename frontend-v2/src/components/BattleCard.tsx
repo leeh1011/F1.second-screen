@@ -6,17 +6,23 @@ import { teamOfDriver, themeFor } from "@/lib/teams";
 type BattleCardProps = {
   battle: Battle;
   prevProbability: number | null;
+  prevGap?: number | null; // 직전 장면의 같은 배틀 간격 (줄어드는지/벌어지는지 표시)
   featured?: boolean; // 가장 확률이 높은 배틀은 확률 블록이 팀 색으로 꽉 찬다
   season?: number; // 드라이버 코드 → 팀 매핑에 쓰는 시즌
   onSelect?: () => void; // "자세히"를 눌렀을 때 (없으면 버튼을 숨김)
   pausedLabel?: string; // SC 등으로 예측을 멈췄을 때 보여 줄 이유
 };
 
-const LANE_SECONDS = 2.5; // 레인 전체가 나타내는 간격(초)
-const NEAR_SECONDS = 1.0; // 추월 기회로 보는 간격(초)
+// 간격 게이지: 0~2.5초를 세 구간으로 나눈다 (색은 카드의 팀 색 한 가지를 진하기만 바꿔 쓴다)
+const GAUGE_SECONDS = 2.5;
+const ZONES = [
+  { key: "attack", label: "공격", to: 0.5 },  // 바로 뒤에 붙음
+  { key: "drs", label: "DRS", to: 1.0 },      // 1초 안: DRS 사용 가능 범위
+  { key: "chase", label: "추격", to: 2.5 },   // 따라가는 중
+] as const;
 
 function BattleCard({
-  battle, prevProbability, featured = false, season, onSelect, pausedLabel,
+  battle, prevProbability, prevGap = null, featured = false, season, onSelect, pausedLabel,
 }: BattleCardProps) {
   const {
     attacker_code, defender_code, attacker_position,
@@ -39,10 +45,12 @@ function BattleCard({
   const prevPercent = prevProbability === null ? null : Math.round(prevProbability * 100);
   const delta = percent !== null && prevPercent !== null ? percent - prevPercent : 0;
 
-  // 간격 레인 위치 (0~100%)
-  const gapPct = (Math.min(gap, LANE_SECONDS) / LANE_SECONDS) * 100;
-  const zonePct = (NEAR_SECONDS / LANE_SECONDS) * 100;
-  const near = gap <= NEAR_SECONDS;
+  // 간격 게이지: 지금 간격의 위치(0~100%)와 구간, 직전 장면 대비 변화
+  const markPct = (Math.min(gap, GAUGE_SECONDS) / GAUGE_SECONDS) * 100;
+  const zone = ZONES.find((z) => gap <= z.to) ?? null;
+  const zoneText = zone ? `${zone.label} 범위` : "2.5초 이상";
+  const gapDelta = prevGap === null || prevGap === undefined ? null : gap - prevGap;
+  const showDelta = gapDelta !== null && Math.abs(gapDelta) >= 0.05;
 
   return (
     <article className={`battle${featured ? " battle-featured" : ""}`} style={colors}>
@@ -67,20 +75,44 @@ function BattleCard({
         </div>
 
         <div
-          className="lane"
+          className="gauge"
           role="img"
-          aria-label={`${attacker_code}와 ${defender_code}의 간격 ${gap.toFixed(1)}초`}
+          aria-label={`${attacker_code}와 ${defender_code}의 간격 ${gap.toFixed(1)}초, ${zoneText}${
+            showDelta ? `, 직전보다 ${Math.abs(gapDelta!).toFixed(1)}초 ${gapDelta! < 0 ? "줄어듦" : "벌어짐"}` : ""
+          }`}
         >
-          <span className="lane-rail" />
-          <span className="lane-zone" style={{ width: `${zonePct}%` }} />
-          <span
-            className={`lane-link${near ? " lane-link-near" : ""}`}
-            style={{ width: `${gapPct}%` }}
-          />
-          <span className="lane-car lane-car-att" />
-          <span className="lane-car lane-car-def" style={{ left: `${gapPct}%` }} />
-          <span className="lane-tick" style={{ left: `${zonePct}%` }}>1.0초</span>
-          <span className="lane-gap">간격 {gap.toFixed(1)}초</span>
+          <div className="gauge-top">
+            <span className="gauge-value">
+              {gap.toFixed(1)}<small>초</small>
+            </span>
+            <span className={`gauge-zone${zone ? ` gauge-zone-${zone.key}` : ""}`}>{zoneText}</span>
+            {showDelta && (
+              <span className={`gauge-delta${gapDelta! < 0 ? " gauge-closing" : ""}`}>
+                {gapDelta! < 0 ? "▼" : "▲"} {Math.abs(gapDelta!).toFixed(1)}초 {gapDelta! < 0 ? "줄어드는 중" : "벌어지는 중"}
+              </span>
+            )}
+          </div>
+          <div className="gauge-bar" aria-hidden="true">
+            {ZONES.map((z, i) => {
+              const from = i === 0 ? 0 : ZONES[i - 1].to;
+              return (
+                <span
+                  key={z.key}
+                  className={`gauge-seg gauge-seg-${z.key}${zone?.key === z.key ? " is-now" : ""}`}
+                  style={{ width: `${((z.to - from) / GAUGE_SECONDS) * 100}%` }}
+                >
+                  {z.label}
+                </span>
+              );
+            })}
+            <span className="gauge-mark" style={{ left: `${markPct}%` }} />
+          </div>
+          <div className="gauge-scale" aria-hidden="true">
+            <span style={{ left: "0%" }}>0</span>
+            <span style={{ left: "20%" }}>0.5</span>
+            <span style={{ left: "40%" }}>1.0</span>
+            <span style={{ left: "100%" }}>2.5초</span>
+          </div>
         </div>
       </div>
 
