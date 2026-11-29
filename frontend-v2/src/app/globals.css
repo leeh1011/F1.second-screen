@@ -1541,7 +1541,7 @@ a.replay-item:hover {
 }
 
 .track-car {
-  transition: transform 0.1s linear;
+  /* 위치는 스크립트가 매 프레임 부드럽게 옮긴다 */
 }
 
 .track-car circle {

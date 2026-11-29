@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Standing } from "@/types";
 import { teamOfDriver, themeFor } from "@/lib/teams";
 import type { TrackShape } from "@/lib/tracks";
@@ -10,9 +10,10 @@ type TrackMapProps = {
   battleCodes: string[];   // 강조할 배틀 중인 차
   labelCodes: string[];    // 이름을 띄울 차 (겹치지 않게 가장 확률 높은 배틀만)
   lapSeconds: number;      // 이 경기의 대표 랩 시간 (초): 간격(초) → 트랙 위 거리
-  running: boolean;        // 재생 중이면 차들이 트랙을 따라 돈다
-  durationMs: number;      // 한 바퀴 도는 데 걸리는 화면 시간 (밀리초)
-  startFraction?: number;  // 이 장면이 랩의 어디쯤인지 (0~1): 선두가 출발선에서 이만큼 지난 곳에서 시작
+  // 경기 시계: 장면이 바뀔 때마다 기준점을 새로 주고, 그 사이는 rate 배속으로 흘러간다
+  raceMs: number;          // 지금 장면의 경기 시각 (밀리초)
+  lapStartMs: number;      // 선두가 지금 랩을 시작한 경기 시각 (밀리초)
+  rate: number;            // 화면 1ms 당 경기 시간 (멈춤 0, 실제 속도 1, 시연용은 더 빠르게)
   season?: number;
   track?: TrackShape | null; // 실제 서킷 모양 (없으면 개념용 모양)
 };
@@ -82,18 +83,53 @@ function placeCars(standings: Standing[]) {
 }
 
 function TrackMap({
-  standings, battleCodes, labelCodes, lapSeconds, running, durationMs, startFraction = 0, season, track,
+  standings, battleCodes, labelCodes, lapSeconds, raceMs, lapStartMs, rate, season, track,
 }: TrackMapProps) {
-  // 재생 중에는 0.1초마다 진행률을 올려 차들이 한 바퀴를 돈다 (장면이 바뀌면 key 로 다시 0부터)
-  const [elapsed, setElapsed] = useState(0);
-  useEffect(() => {
-    if (!running) return;
-    const id = setInterval(() => setElapsed((e) => e + 100), 100);
-    return () => clearInterval(id);
-  }, [running]);
-  const lapProgress = startFraction + elapsed / Math.max(1, durationMs);
-
+  const lapMs = Math.max(1, lapSeconds * 1000);
   const cars = placeCars(standings);
+
+  // 장면이 바뀔 때 기준점만 갈아 끼우고, 화면은 끊기지 않게 매 프레임 이어서 움직인다
+  const anchor = useRef({ raceMs, lapStartMs, rate, at: 0 });
+  const targets = useRef(cars);
+  useEffect(() => {
+    anchor.current = { raceMs, lapStartMs, rate, at: performance.now() };
+  }, [raceMs, lapStartMs, rate]);
+  useEffect(() => {
+    targets.current = cars;
+  });
+
+  // 차별 표시 위치(0~1 진행률). 목표 위치로 부드럽게 따라가고, 크게 튀면(장면 이동) 바로 옮긴다
+  const [shown, setShown] = useState<Record<string, number>>({});
+  useEffect(() => {
+    let raf = 0;
+    let last = 0;
+    const tick = (now: number) => {
+      if (now - last >= 33) {
+        last = now;
+        const a = anchor.current;
+        const race = a.raceMs + (now - (a.at || now)) * a.rate;
+        const leader = (race - a.lapStartMs) / lapMs;
+        setShown((prev) => {
+          const next: Record<string, number> = {};
+          for (const c of targets.current) {
+            const goal = leader - c.behind / lapSeconds;
+            const cur = prev[c.code];
+            if (cur === undefined) {
+              next[c.code] = goal;
+              continue;
+            }
+            const diff = ((((goal - cur) % 1) + 1.5) % 1) - 0.5; // 한 바퀴를 넘는 차이는 짧은 쪽으로
+            next[c.code] = Math.abs(diff) > 0.2 ? goal : cur + diff * 0.15;
+          }
+          return next;
+        });
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [lapMs, lapSeconds]);
+
   const unknown = cars.filter((c) => c.estimated).length;
   // 실제 서킷 모양이 있으면 그걸로, 없으면 개념용 모양 (모양 계산은 트랙이 바뀔 때만)
   const geo = useMemo(() => (track ? realGeometry(track) : conceptGeometry()), [track]);
@@ -107,7 +143,7 @@ function TrackMap({
         <path d={geo.d} className="track-road" />
         <circle cx={finish.x} cy={finish.y} r={geo.real ? 9 : 12} className="track-finish-dot" />
         {cars.map((c) => {
-          const { x, y } = geo.at(lapProgress - c.behind / lapSeconds);
+          const { x, y } = geo.at(shown[c.code] ?? (raceMs - lapStartMs) / lapMs - c.behind / lapSeconds);
           const battle = battleCodes.includes(c.code);
           const leader = c.position === cars[0].position;
           const color = themeFor(teamOfDriver(c.code, season)).accent;

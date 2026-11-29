@@ -446,6 +446,24 @@ export default function LivePage({
   const delayMs = speed === "demo" ? demoDelayMs(view.frames, frameIndex) : realDelayMs(view.frames, frameIndex);
   const lapSeconds = estimateLapSeconds(view.frames);
 
+  // 트랙 지도의 경기 시계: 지금 장면의 시각과 선두가 이 랩을 시작한 시각, 흐르는 속도
+  const lapMs = lapSeconds * 1000;
+  const firstOfLap = view.frames.find((f) => f.lap === state.lap);
+  const trackClock = state.time
+    ? {
+        raceMs: Date.parse(state.time),
+        lapStartMs: firstOfLap?.time ? Date.parse(firstOfLap.time) : Date.parse(state.time),
+        rate: isLive
+          ? (stale || liveMeta?.finished ? 0 : liveMeta?.speed ?? 1)
+          : playing ? (speed === "demo" ? lapMs / DEMO_LAP_MS : 1) : 0,
+      }
+    : {
+        // 예시 데이터는 시각이 없어 랩 번호로 시계를 만든다
+        raceMs: (state.lap_pos ?? state.lap) * lapMs,
+        lapStartMs: state.lap * lapMs,
+        rate: playing ? (speed === "demo" ? lapMs / DEMO_LAP_MS : 1) : 0,
+      };
+
   // 이전 장면에서 같은 배틀의 확률 찾기 (없으면 null)
   function prevProbability(battleId: string): number | null {
     const prev = prevState?.battles.find((b) => b.battle_id === battleId);
@@ -587,18 +605,13 @@ export default function LivePage({
           <section aria-labelledby="track-title">
             <h2 id="track-title" className="section-title">트랙</h2>
             <TrackMap
-              key={isLive ? `live-${state.lap}-${stale}` : `${frameIndex}-${playing}-${speed}`}
               standings={state.standings}
               battleCodes={battleCodes}
               labelCodes={top3[0] ? [top3[0].attacker_code, top3[0].defender_code] : []}
               lapSeconds={lapSeconds}
-              running={isLive ? !stale && !liveMeta?.finished : playing && frameIndex < view.frames.length - 1}
-              durationMs={
-                isLive
-                  ? (lapSeconds * 1000) / (liveMeta?.speed ?? 1)
-                  : speed === "demo" ? DEMO_LAP_MS : lapSeconds * 1000
-              }
-              startFraction={(state.lap_pos ?? state.lap) - state.lap}
+              raceMs={trackClock.raceMs}
+              lapStartMs={trackClock.lapStartMs}
+              rate={trackClock.rate}
               season={season}
               track={trackFor(isLive ? liveMeta?.race_id : race)}
             />
